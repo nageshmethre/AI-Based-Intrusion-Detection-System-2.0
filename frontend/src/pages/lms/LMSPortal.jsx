@@ -179,34 +179,18 @@ export default function LMSPortal({ onSwitchToSOC }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-800 font-sans antialiased">
-      
-      {/* ========================================================= */}
-      {/* 1. TOP HEADER & TELEMETRY MONITOR BAR                     */}
-      {/* ========================================================= */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          
-          {/* Brand */}
-          <div className="flex items-center space-x-3 cursor-pointer" onClick={() => setActiveTab('courses')}>
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md">
-              <GraduationCap className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center space-x-2">
-                <span className="font-extrabold text-base tracking-tight text-slate-900">CyberShield</span>
-                <span className="text-xs font-bold text-blue-600 uppercase tracking-wider font-mono">Academy</span>
-              </div>
-              <p className="text-[11px] text-slate-500 font-medium">E-Learning Security Platform</p>
-            </div>
-          </div>
-
-          {/* Navigation Links */}
-          <nav className="hidden md:flex items-center space-x-1">
+    <div className="min-h-full bg-slate-50 text-slate-800 font-sans antialiased">
+      {/* Slim LMS Sub-Navigation Strip */}
+      <div className="bg-white border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+          {/* LMS Sub-Tabs */}
+          <nav className="flex items-center space-x-1.5">
             <button
               onClick={() => setActiveTab('courses')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                activeTab === 'courses' ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:text-slate-900'
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                activeTab === 'courses'
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-slate-100 text-slate-600 hover:text-slate-900'
               }`}
             >
               Course Catalogue
@@ -216,67 +200,52 @@ export default function LMSPortal({ onSwitchToSOC }) {
                 setActiveTab('dashboard');
                 loadDashboard();
               }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                activeTab === 'dashboard' ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:text-slate-900'
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                activeTab === 'dashboard'
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-slate-100 text-slate-600 hover:text-slate-900'
               }`}
             >
-              My Dashboard
+              My Learning Dashboard
             </button>
           </nav>
 
-          {/* User Profile & SOC Switcher Button */}
+          {/* Student Status & Active Protection Indicator */}
           <div className="flex items-center space-x-3">
-            {/* Live Security Guard Pill */}
-            <div 
-              onClick={onSwitchToSOC}
-              className="hidden lg:flex items-center space-x-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-300/60 text-emerald-800 text-[11px] font-mono font-bold cursor-pointer hover:bg-emerald-100 transition-colors shadow-sm"
-              title="Click to open the Real-Time SOC Command Center"
-            >
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span>AI IDS Active (Monitored)</span>
-            </div>
+            <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-medium">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span>
+              Protected by CyberShield AI
+            </span>
 
-            {/* Switch to Dark SOC Dashboard */}
-            <button
-              onClick={onSwitchToSOC}
-              className="flex items-center space-x-2 px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shadow-md transition-all cursor-pointer border border-slate-700"
-            >
-              <Zap className="w-3.5 h-3.5 text-cyan-400 fill-cyan-400" />
-              <span>Open SOC Defender</span>
-            </button>
-
-            {/* Student Avatar */}
             <div className="flex items-center space-x-2 pl-2 border-l border-slate-200">
-              <img
-                src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80"
-                alt="Student"
-                className="w-8 h-8 rounded-full border border-slate-300 object-cover"
-              />
-              <span className="hidden sm:inline text-xs font-bold text-slate-700">Alex M.</span>
+              <div className="w-7 h-7 rounded-full bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center">
+                AM
+              </div>
+              <span className="text-xs font-semibold text-slate-700">Alex M. (Student)</span>
             </div>
           </div>
         </div>
 
-        {/* SECURITY NOTICE TOAST (Shows when an attack test is launched) */}
+        {/* Security Notice Bar when an attack payload is tested */}
         {securityNotice && (
-          <div className="bg-gradient-to-r from-red-600 to-rose-700 text-white px-4 py-2 text-xs flex items-center justify-between shadow-inner animate-in slide-in-from-top duration-300">
-            <div className="flex items-center space-x-2 font-mono">
-              <ShieldAlert className="w-4 h-4 text-amber-300 animate-bounce" />
-              <span className="font-bold">CYBERSHIELD AI INTERCEPTED:</span>
-              <span>{securityNotice.attack} test payload recorded & quarantined in background!</span>
-            </div>
+          <div className="bg-rose-600 text-white px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center space-x-2">
+              <ShieldAlert className="w-4 h-4 text-amber-300" />
+              <span className="font-bold">Threat Blocked by AI:</span>
+              <span>{securityNotice.attack} attempt detected &amp; logged cleanly.</span>
+            </div>
+            <div className="flex items-center space-x-3">
               <button
                 onClick={onSwitchToSOC}
-                className="underline font-bold text-amber-200 hover:text-white cursor-pointer"
+                className="underline font-semibold text-amber-200 hover:text-white cursor-pointer"
               >
-                View Incident on SOC Feed &rarr;
+                View on Dashboard &rarr;
               </button>
-              <button onClick={() => setSecurityNotice(null)} className="ml-2 text-white/80 hover:text-white">✕</button>
+              <button onClick={() => setSecurityNotice(null)} className="text-white/80 hover:text-white cursor-pointer">✕</button>
             </div>
           </div>
         )}
-      </header>
+      </div>
 
       {/* ========================================================= */}
       {/* 2. SECURITY TEST LAUNCHER STRIP (Directly inside LMS)    */}

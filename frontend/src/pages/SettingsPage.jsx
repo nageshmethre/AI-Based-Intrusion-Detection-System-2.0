@@ -1,19 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Settings, 
-  Save, 
-  Play, 
-  Square, 
-  Shield, 
-  CheckCircle, 
-  Network, 
-  Cpu, 
-  Sliders, 
-  RefreshCw,
+import {
+  Save,
+  Play,
+  Square,
+  Shield,
+  CheckCircle,
+  Network,
+  Sliders,
   Info
 } from 'lucide-react';
 import { fetchSettings, updateSettings } from '../services/api';
-import ContextHelp from '../components/ContextHelp';
 
 export default function SettingsPage({ onInterfaceChanged }) {
   const [settings, setSettings] = useState(null);
@@ -59,7 +55,7 @@ export default function SettingsPage({ onInterfaceChanged }) {
     e?.preventDefault();
     try {
       await updateSettings(formData);
-      setSaveMsg('Configuration updated successfully!');
+      setSaveMsg('Settings saved successfully!');
       await loadSettings();
       setTimeout(() => setSaveMsg(''), 4000);
     } catch (err) {
@@ -72,7 +68,7 @@ export default function SettingsPage({ onInterfaceChanged }) {
     setSwitchingIface(true);
     try {
       await updateSettings({ network_interface: targetIfaceId });
-      setSaveMsg(`Interface switched to ${targetIfaceId === 'DEFAULT' ? 'Default Adapter' : targetIfaceId}`);
+      setSaveMsg(`Switched adapter to ${targetIfaceId === 'DEFAULT' ? 'Default Wi-Fi/Ethernet' : targetIfaceId}`);
       await loadSettings();
       setTimeout(() => setSaveMsg(''), 4000);
     } catch (err) {
@@ -94,97 +90,92 @@ export default function SettingsPage({ onInterfaceChanged }) {
   };
 
   if (loading && !settings) {
-    return <div className="p-8 text-center text-slate-400">Loading system settings...</div>;
+    return <div className="p-8 text-center text-slate-500">Loading settings...</div>;
   }
 
   const isSnifferRunning = settings?.sniffer_status?.is_running;
   const activeDisplay = settings?.interface_display || settings?.network_interface || 'DEFAULT';
   const availableInterfaces = settings?.available_interfaces || [];
-
-  // Identify default and loopback adapters
-  const loopbackIface = availableInterfaces.find(i => i.is_loopback || i.id?.toLowerCase().includes('loopback') || i.name?.toLowerCase().includes('loopback'));
-  const defaultIface = availableInterfaces.find(i => i.is_default);
+  const loopbackIface = availableInterfaces.find((i) => i.is_loopback || i.id?.toLowerCase().includes('loopback') || i.name?.toLowerCase().includes('loopback'));
+  const defaultIface = availableInterfaces.find((i) => i.is_default);
 
   return (
-    <div className="max-w-4xl space-y-6">
-      {/* Active Interface & Sniffer Control Card */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+    <div className="max-w-4xl space-y-5">
+      {/* Capture Engine Card */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
           <div>
-            <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center">
-              <Shield className="w-5 h-5 text-blue-400 mr-2" />
-              Live Packet Capture Engine (Windows Npcap)
+            <h3 className="text-base font-bold text-slate-900 flex items-center">
+              <Shield className="w-5 h-5 text-blue-600 mr-2" />
+              Packet Capture Service
             </h3>
-            <p className="text-xs text-slate-400 mt-1">
-              Active packet sniffing thread and bidirectional flow reassembly daemon.
+            <p className="text-xs text-slate-500 mt-0.5">
+              Controls the background network sniffer and flow inspector.
             </p>
           </div>
 
           <div className="flex items-center space-x-3">
-            <span className={`px-3 py-1 rounded-full text-xs font-bold ${
-              isSnifferRunning 
-                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' 
-                : 'bg-red-500/20 text-red-400 border border-red-500/30'
-            }`}>
-              {isSnifferRunning ? 'SNIFFER ACTIVE' : 'SNIFFER STOPPED'}
+            <span
+              className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                isSnifferRunning
+                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                  : 'bg-rose-50 text-rose-700 border border-rose-200'
+              }`}
+            >
+              {isSnifferRunning ? 'Active' : 'Stopped'}
             </span>
 
             {isSnifferRunning ? (
               <button
                 onClick={() => handleToggleSniffer(false)}
-                className="flex items-center space-x-1 px-3.5 py-1.5 bg-red-600 hover:bg-red-500 text-white rounded-lg text-xs font-semibold shadow transition-colors"
+                className="flex items-center space-x-1.5 px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-semibold transition-colors cursor-pointer"
               >
-                <Square className="w-3.5 h-3.5 mr-1" />
-                Stop Sniffer
+                <Square className="w-3.5 h-3.5" />
+                <span>Stop Monitor</span>
               </button>
             ) : (
               <button
                 onClick={() => handleToggleSniffer(true)}
-                className="flex items-center space-x-1 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold shadow transition-colors"
+                className="flex items-center space-x-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold transition-colors cursor-pointer"
               >
-                <Play className="w-3.5 h-3.5 mr-1" />
-                Start Sniffer
+                <Play className="w-3.5 h-3.5" />
+                <span>Start Monitor</span>
               </button>
             )}
           </div>
         </div>
 
-        {/* Current Active Interface Status */}
-        <div className="bg-slate-800/60 rounded-lg p-3.5 border border-slate-700 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        {/* Active Adapter Box */}
+        <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-blue-500/10 rounded-lg text-blue-400 border border-blue-500/20">
+            <div className="p-2 bg-blue-50 rounded-lg text-blue-600 border border-blue-200">
               <Network className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                Currently Listening On Adapter
-              </div>
-              <div className="text-sm font-bold text-white font-mono mt-0.5">
+              <div className="text-xs font-semibold text-slate-500">Active Adapter</div>
+              <div className="text-sm font-bold text-slate-900 font-mono mt-0.5">
                 {activeDisplay}
               </div>
             </div>
           </div>
 
-          {/* Quick Switch Buttons */}
           <div className="flex items-center space-x-2">
             <button
               type="button"
               disabled={switchingIface}
               onClick={() => handleQuickSwitch('DEFAULT')}
-              className="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded text-xs font-medium border border-slate-600 transition"
-              title="Switch to default physical adapter (Wi-Fi/Ethernet)"
+              className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold border border-slate-200 transition cursor-pointer"
             >
-              Default (Wi-Fi)
+              Default Wi-Fi
             </button>
             {loopbackIface && (
               <button
                 type="button"
                 disabled={switchingIface}
                 onClick={() => handleQuickSwitch(loopbackIface.id)}
-                className="px-3 py-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 rounded text-xs font-medium border border-amber-500/40 transition"
-                title="Switch to Npcap Loopback for local test traffic (127.0.0.1)"
+                className="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-lg text-xs font-semibold border border-amber-200 transition cursor-pointer"
               >
-                Npcap Loopback
+                Loopback (Local)
               </button>
             )}
           </div>
@@ -192,60 +183,45 @@ export default function SettingsPage({ onInterfaceChanged }) {
       </div>
 
       {/* Configuration Form */}
-      <form onSubmit={handleSave} className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-lg space-y-6">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-          <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center">
-            <Sliders className="w-4 h-4 text-cyan-400 mr-2" />
-            Network Adapter & AI Threshold Configuration
+      <form onSubmit={handleSave} className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-5">
+        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h3 className="text-base font-bold text-slate-900 flex items-center">
+            <Sliders className="w-4 h-4 text-blue-600 mr-2" />
+            Detection Sensitivity & Adapter
           </h3>
-          <span className="text-xs text-slate-400">Live Config</span>
         </div>
 
-        {/* Network Interface Selection Dropdown */}
         <div className="space-y-2">
-          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
-            Select Capture Network Interface
+          <label className="block text-xs font-semibold text-slate-700">
+            Network Interface
           </label>
           <select
             value={formData.network_interface}
             onChange={(e) => setFormData({ ...formData, network_interface: e.target.value })}
-            className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-blue-500 font-mono"
+            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono"
           >
             <option value="DEFAULT">
-              [DEFAULT] Primary Host Interface {defaultIface ? `(${defaultIface.name} - ${defaultIface.ip})` : ''}
+              [DEFAULT] Primary Adapter {defaultIface ? `(${defaultIface.name} - ${defaultIface.ip})` : ''}
             </option>
-            {availableInterfaces.map((iface) => {
-              const tag = iface.is_loopback ? '[LOOPBACK]' : iface.is_default ? '[DEFAULT]' : '';
-              return (
-                <option key={iface.id} value={iface.id}>
-                  {tag} {iface.name} - {iface.description} {iface.ip !== '0.0.0.0' ? `(${iface.ip})` : ''}
-                </option>
-              );
-            })}
+            {availableInterfaces.map((iface) => (
+              <option key={iface.id} value={iface.id}>
+                {iface.name} - {iface.description} {iface.ip !== '0.0.0.0' ? `(${iface.ip})` : ''}
+              </option>
+            ))}
           </select>
-          <div className="text-[11px] text-slate-400 flex items-start space-x-1.5 mt-1">
-            <Info className="w-3.5 h-3.5 text-blue-400 shrink-0 mt-0.5" />
+          <p className="text-xs text-slate-500 flex items-start space-x-1.5">
+            <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
             <span>
-              <strong>Windows Npcap Note:</strong> Packets targeting <code>127.0.0.1</code> travel exclusively over <code>Npcap Loopback Adapter</code>. Physical traffic (browsing, YouTube, external APIs) travels over the <code>Wi-Fi / Ethernet</code> adapter.
+              Use Default Adapter for Wi-Fi/internet monitoring, or Loopback for localhost testing.
             </span>
-          </div>
+          </p>
         </div>
 
-        {/* AI & Rule Sliders Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-          {/* ML Alert Confidence Threshold */}
-          <div className="space-y-2 bg-slate-800/40 p-4 rounded-lg border border-slate-800">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+          <div className="space-y-2 bg-slate-50 p-4 rounded-xl border border-slate-200">
             <div className="flex justify-between text-xs">
-              <span className="font-semibold text-slate-200 flex items-center">
-                ML Alert Confidence Threshold
-                <ContextHelp
-                  title="ML Alert Confidence"
-                  description="Fraction of Random Forest trees that must agree on an attack class before generating a threat alert."
-                  formula="Confidence = Trees(Predicted Class) / Total Trees"
-                  example="Set to >= 0.80 to stop false alarms on normal HTTPS traffic."
-                />
-              </span>
-              <span className="font-mono text-cyan-400 font-bold">{formData.ml_alert_confidence_threshold.toFixed(2)}</span>
+              <span className="font-semibold text-slate-800">AI Alert Confidence</span>
+              <span className="font-mono text-blue-600 font-bold">{formData.ml_alert_confidence_threshold.toFixed(2)}</span>
             </div>
             <input
               type="range"
@@ -254,26 +230,17 @@ export default function SettingsPage({ onInterfaceChanged }) {
               step="0.05"
               value={formData.ml_alert_confidence_threshold}
               onChange={(e) => setFormData({ ...formData, ml_alert_confidence_threshold: parseFloat(e.target.value) })}
-              className="w-full accent-blue-500 cursor-pointer"
+              className="w-full accent-blue-600 cursor-pointer"
             />
-            <p className="text-[11px] text-slate-400">
-              Minimum predicted attack probability to generate an incident alert. Set to <strong>&ge; 0.80</strong> to suppress HTTPS false positives.
+            <p className="text-xs text-slate-500">
+              Minimum AI confidence required to raise an alert (recommended &ge; 0.80).
             </p>
           </div>
 
-          {/* ML Probability Margin Threshold */}
-          <div className="space-y-2 bg-slate-800/40 p-4 rounded-lg border border-slate-800">
+          <div className="space-y-2 bg-slate-50 p-4 rounded-xl border border-slate-200">
             <div className="flex justify-between text-xs">
-              <span className="font-semibold text-slate-200 flex items-center">
-                ML Probability Margin (vs BENIGN)
-                <ContextHelp
-                  title="Probability Margin"
-                  description="Minimum difference between attack probability and benign probability."
-                  formula="Margin = P(Attack) - P(BENIGN)"
-                  example="Prevents marginal 51/49 splits from triggering critical alerts on web browsing."
-                />
-              </span>
-              <span className="font-mono text-cyan-400 font-bold">{formData.ml_probability_margin_threshold.toFixed(2)}</span>
+              <span className="font-semibold text-slate-800">Probability Margin</span>
+              <span className="font-mono text-blue-600 font-bold">{formData.ml_probability_margin_threshold.toFixed(2)}</span>
             </div>
             <input
               type="range"
@@ -282,25 +249,17 @@ export default function SettingsPage({ onInterfaceChanged }) {
               step="0.05"
               value={formData.ml_probability_margin_threshold}
               onChange={(e) => setFormData({ ...formData, ml_probability_margin_threshold: parseFloat(e.target.value) })}
-              className="w-full accent-blue-500 cursor-pointer"
+              className="w-full accent-blue-600 cursor-pointer"
             />
-            <p className="text-[11px] text-slate-400">
-              Required margin between attack class probability and BENIGN. Prevents marginal 51/49 splits from triggering false alerts.
+            <p className="text-xs text-slate-500">
+              Difference needed between attack probability and normal traffic score.
             </p>
           </div>
 
-          {/* Flow Timeout */}
-          <div className="space-y-2 bg-slate-800/40 p-4 rounded-lg border border-slate-800">
+          <div className="space-y-2 bg-slate-50 p-4 rounded-xl border border-slate-200">
             <div className="flex justify-between text-xs">
-              <span className="font-semibold text-slate-200 flex items-center">
-                Flow Inactivity Timeout
-                <ContextHelp
-                  title="Flow Timeout"
-                  description="Seconds of silence before an inactive connection flow is flushed and evaluated."
-                  example="Shorter timeouts evaluate faster; longer timeouts capture long-lived sessions."
-                />
-              </span>
-              <span className="font-mono text-cyan-400 font-bold">{formData.flow_timeout}s</span>
+              <span className="font-semibold text-slate-800">Flow Timeout</span>
+              <span className="font-mono text-blue-600 font-bold">{formData.flow_timeout}s</span>
             </div>
             <input
               type="range"
@@ -309,25 +268,17 @@ export default function SettingsPage({ onInterfaceChanged }) {
               step="0.5"
               value={formData.flow_timeout}
               onChange={(e) => setFormData({ ...formData, flow_timeout: parseFloat(e.target.value) })}
-              className="w-full accent-blue-500 cursor-pointer"
+              className="w-full accent-blue-600 cursor-pointer"
             />
-            <p className="text-[11px] text-slate-400">
-              Seconds of inactivity before an open network connection is aggregated and classified by AI.
+            <p className="text-xs text-slate-500">
+              Idle seconds before an active flow is evaluated.
             </p>
           </div>
 
-          {/* Port Scan Threshold */}
-          <div className="space-y-2 bg-slate-800/40 p-4 rounded-lg border border-slate-800">
+          <div className="space-y-2 bg-slate-50 p-4 rounded-xl border border-slate-200">
             <div className="flex justify-between text-xs">
-              <span className="font-semibold text-slate-200 flex items-center">
-                Port Scan Target Ports Threshold
-                <ContextHelp
-                  title="Port Scan Threshold"
-                  description="Number of distinct destination ports probed within a 5-second sliding window."
-                  example="Default 15 ports. Triggers HIGH severity rule alert."
-                />
-              </span>
-              <span className="font-mono text-cyan-400 font-bold">{formData.port_scan_threshold}</span>
+              <span className="font-semibold text-slate-800">Port Scan Threshold</span>
+              <span className="font-mono text-blue-600 font-bold">{formData.port_scan_threshold} ports</span>
             </div>
             <input
               type="range"
@@ -336,28 +287,27 @@ export default function SettingsPage({ onInterfaceChanged }) {
               step="1"
               value={formData.port_scan_threshold}
               onChange={(e) => setFormData({ ...formData, port_scan_threshold: parseInt(e.target.value) })}
-              className="w-full accent-blue-500 cursor-pointer"
+              className="w-full accent-blue-600 cursor-pointer"
             />
-            <p className="text-[11px] text-slate-400">
-              Distinct destination ports probed within 5 seconds before the rule-based engine triggers a HIGH alert.
+            <p className="text-xs text-slate-500">
+              Distinct ports probed in 5 seconds before flagging a scan.
             </p>
           </div>
         </div>
 
-        {/* Submit */}
-        <div className="flex items-center justify-between pt-4 border-t border-slate-800">
+        <div className="flex items-center justify-between pt-3 border-t border-slate-100">
           {saveMsg && (
-            <div className="flex items-center text-xs text-emerald-400 font-semibold">
+            <div className="flex items-center text-xs text-emerald-600 font-semibold">
               <CheckCircle className="w-4 h-4 mr-1.5" />
               <span>{saveMsg}</span>
             </div>
           )}
           <button
             type="submit"
-            className="ml-auto flex items-center space-x-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold shadow transition-colors"
+            className="ml-auto flex items-center space-x-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold shadow-xs transition-colors cursor-pointer"
           >
-            <Save className="w-4 h-4 mr-1" />
-            Apply Settings
+            <Save className="w-4 h-4" />
+            <span>Save Changes</span>
           </button>
         </div>
       </form>

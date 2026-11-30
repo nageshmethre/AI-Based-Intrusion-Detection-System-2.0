@@ -1,31 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Zap, 
-  ShieldAlert, 
-  ShieldCheck, 
-  Play, 
-  CheckCircle2, 
-  AlertTriangle, 
-  Clock, 
-  Cpu, 
-  FileCheck2, 
-  Terminal, 
-  Flame, 
-  Crosshair, 
-  Activity, 
-  Lock, 
-  HelpCircle,
-  ExternalLink,
-  RotateCcw,
+import {
+  Zap,
+  CheckCircle2,
+  Cpu,
+  Lock,
   Sliders,
   Check,
   Award,
-  ChevronRight
+  ChevronRight,
+  Crosshair,
+  Activity
 } from 'lucide-react';
-import { 
-  fetchAttackScenarios, 
-  launchAttackSimulation, 
-  fetchGuideEvaluationSummary 
+import {
+  fetchAttackScenarios,
+  launchAttackSimulation,
+  fetchGuideEvaluationSummary
 } from '../services/api';
 
 export default function AttackSimulatorPage({ onNavigateToThreats }) {
@@ -41,7 +30,6 @@ export default function AttackSimulatorPage({ onNavigateToThreats }) {
   const [showGuideModal, setShowGuideModal] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  // Load scenarios and guide summary on mount
   useEffect(() => {
     fetchAttackScenarios()
       .then((res) => {
@@ -81,7 +69,6 @@ export default function AttackSimulatorPage({ onNavigateToThreats }) {
     setSimulationResult(null);
     setErrorMsg('');
 
-    // Staged visual execution simulation for academic presentation
     const stepTimer1 = setTimeout(() => setActiveStep(2), 350);
     const stepTimer2 = setTimeout(() => setActiveStep(3), 750);
     const stepTimer3 = setTimeout(() => setActiveStep(4), 1150);
@@ -99,7 +86,6 @@ export default function AttackSimulatorPage({ onNavigateToThreats }) {
         setSimulationResult(res);
         setExecuting(false);
       }, 1500);
-
     } catch (err) {
       clearTimeout(stepTimer1);
       clearTimeout(stepTimer2);
@@ -111,152 +97,145 @@ export default function AttackSimulatorPage({ onNavigateToThreats }) {
   };
 
   return (
-    <div className="space-y-4 max-w-7xl mx-auto font-sans pb-10">
-      {/* ========================================================= */}
-      {/* HEADER BANNER & ACADEMIC VIVA ACTIONS                     */}
-      {/* ========================================================= */}
-      <div className="bg-gradient-to-r from-[#09152C] via-[#0B1E40] to-[#081224] border border-cyan-500/40 rounded-2xl p-4 sm:p-5 shadow-[0_4px_30px_rgba(0,0,0,0.8)] relative overflow-hidden">
-        <div className="absolute -top-12 -right-12 w-48 h-48 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center space-x-2 mb-1.5">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-mono tracking-wider flex items-center space-x-1">
-                <Zap className="w-3 h-3 text-cyan-400" />
-                <span>AI INTRUSION TESTBED & ACADEMIC LAB</span>
-              </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                Random Forest ML Engine Active
-              </span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-black text-white tracking-wide flex items-center space-x-2">
-              <span>⚡ Live Attack Simulator & AI Defense Verification</span>
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-3xl leading-relaxed">
-              Launch real-time cyber attacks safely against local loopback, extract 78 CIC-IDS2017 flow metrics, execute millisecond Random Forest inference, and verify autonomous Windows Defender Firewall host isolation.
-            </p>
+    <div className="space-y-6 max-w-7xl mx-auto pb-10">
+      {/* Top Info Banner */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div className="flex flex-wrap items-center gap-2 mb-1">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 inline-flex items-center space-x-1">
+              <Zap className="w-3.5 h-3.5" />
+              <span>Safe Attack Testbed</span>
+            </span>
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Random Forest AI Ready
+            </span>
           </div>
+          <h2 className="text-xl font-bold text-slate-900">
+            Attack Simulator & AI Verification Lab
+          </h2>
+          <p className="text-sm text-slate-500 mt-1 max-w-2xl">
+            Run safe test attacks locally to see how CyberShield extracts flow features, classifies threats in milliseconds, and automatically applies firewall protection.
+          </p>
+        </div>
 
-          <div className="flex items-center space-x-2.5 flex-shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 flex-shrink-0">
+          <button
+            onClick={() => setShowGuideModal(true)}
+            className="inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition-colors cursor-pointer"
+          >
+            <Award className="w-4 h-4 text-amber-400" />
+            <span>Guide Evaluation Summary</span>
+          </button>
+          {onNavigateToThreats && (
             <button
-              onClick={() => setShowGuideModal(true)}
-              className="flex items-center space-x-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs tracking-wide shadow-[0_0_15px_rgba(6,182,212,0.4)] transition-all cursor-pointer border border-cyan-400/50"
+              onClick={onNavigateToThreats}
+              className="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition-colors cursor-pointer"
             >
-              <Award className="w-4 h-4 text-amber-300" />
-              <span>Guide Evaluation Report</span>
+              <span>View Threat Alerts</span>
+              <ChevronRight className="w-4 h-4" />
             </button>
-            {onNavigateToThreats && (
-              <button
-                onClick={onNavigateToThreats}
-                className="flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition-colors border border-slate-700 cursor-pointer"
-              >
-                <span>Threat Center</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
+          )}
         </div>
       </div>
 
-      {/* ========================================================= */}
-      {/* MAIN TWO-COLUMN WORKSPACE: SCENARIOS & EXECUTION ARENA   */}
-      {/* ========================================================= */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        
-        {/* LEFT COLUMN: SCENARIO SELECTION LIST (5 Cols) */}
-        <div className="lg:col-span-5 space-y-3">
-          <div className="bg-[#070D19] border border-cyan-900/30 rounded-xl p-3.5 shadow-md">
-            <div className="flex items-center justify-between pb-2.5 border-b border-slate-800">
-              <div className="flex items-center space-x-2">
-                <Sliders className="w-4 h-4 text-cyan-400" />
-                <h3 className="text-xs font-bold text-white uppercase tracking-wider font-mono">
-                  1. Select Attack Scenario ({scenarios.length})
-                </h3>
-              </div>
-              <span className="text-[10px] text-slate-400 font-mono">Safe Local Execution</span>
+      {/* Main 2-Column Workspace */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* LEFT COLUMN: 1. Pick Scenario */}
+        <div className="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div className="flex items-center space-x-2">
+              <Sliders className="w-4 h-4 text-blue-600" />
+              <h3 className="text-sm font-bold text-slate-900">
+                1. Choose Scenario ({scenarios.length})
+              </h3>
             </div>
+            <span className="text-xs text-slate-400">Safe Local Only</span>
+          </div>
 
-            <div className="space-y-2 mt-3">
-              {scenarios.map((sc) => {
-                const isSelected = sc.id === selectedScenarioId;
-                const isBenign = sc.category === 'BENIGN';
-                return (
-                  <div
-                    key={sc.id}
-                    onClick={() => handleSelectScenario(sc)}
-                    className={`p-3 rounded-xl border transition-all cursor-pointer select-none ${
-                      isSelected
-                        ? isBenign
-                          ? 'bg-emerald-950/40 border-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.25)]'
-                          : 'bg-cyan-950/40 border-cyan-500 shadow-[0_0_15px_rgba(6,182,212,0.25)]'
-                        : 'bg-[#050A14] hover:bg-slate-800/40 border-slate-800 hover:border-slate-700'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center space-x-2">
-                        <span className={`w-2 h-2 rounded-full ${
-                          isBenign ? 'bg-emerald-400' : sc.severity === 'CRITICAL' ? 'bg-red-500 animate-pulse' : 'bg-amber-400'
-                        }`} />
-                        <h4 className="text-xs font-bold text-white font-mono">{sc.name}</h4>
-                      </div>
-                      <span className={`text-[9px] font-bold px-2 py-0.5 rounded font-mono uppercase tracking-wider ${
+          <div className="space-y-2.5">
+            {scenarios.map((sc) => {
+              const isSelected = sc.id === selectedScenarioId;
+              const isBenign = sc.category === 'BENIGN';
+              return (
+                <div
+                  key={sc.id}
+                  onClick={() => handleSelectScenario(sc)}
+                  className={`p-3.5 rounded-xl border transition-all cursor-pointer select-none ${
+                    isSelected
+                      ? isBenign
+                        ? 'bg-emerald-50/70 border-emerald-500 ring-1 ring-emerald-200'
+                        : 'bg-blue-50/70 border-blue-500 ring-1 ring-blue-200'
+                      : 'bg-slate-50/60 hover:bg-slate-50 border-slate-200 hover:border-slate-300'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center space-x-2">
+                      <span
+                        className={`w-2 h-2 rounded-full ${
+                          isBenign ? 'bg-emerald-500' : sc.severity === 'CRITICAL' ? 'bg-rose-500' : 'bg-amber-500'
+                        }`}
+                      />
+                      <h4 className="text-sm font-bold text-slate-900">{sc.name}</h4>
+                    </div>
+                    <span
+                      className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
                         isBenign
-                          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                          ? 'bg-emerald-100 text-emerald-700'
                           : sc.severity === 'CRITICAL'
-                          ? 'bg-red-500/20 text-red-300 border border-red-500/30'
-                          : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                      }`}>
-                        {sc.category}
-                      </span>
-                    </div>
-
-                    <p className="text-[11px] text-slate-300 mt-1 line-clamp-2 leading-relaxed">
-                      {sc.description}
-                    </p>
-
-                    <div className="mt-2 pt-2 border-t border-slate-800/60 flex items-center justify-between text-[10px] font-mono text-slate-400">
-                      <span>Target: Port {sc.target_port}</span>
-                      <span className="text-cyan-400">Attacker: {sc.simulated_attacker_ip}</span>
-                    </div>
+                          ? 'bg-rose-100 text-rose-700'
+                          : 'bg-amber-100 text-amber-700'
+                      }`}
+                    >
+                      {sc.category}
+                    </span>
                   </div>
-                );
-              })}
-            </div>
+
+                  <p className="text-xs text-slate-600 mt-1.5 line-clamp-2 leading-relaxed">
+                    {sc.description}
+                  </p>
+
+                  <div className="mt-2 pt-2 border-t border-slate-200/70 flex items-center justify-between text-[11px] text-slate-500">
+                    <span>Port {sc.target_port}</span>
+                    <span className="font-mono text-slate-600">From {sc.simulated_attacker_ip}</span>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
-        {/* RIGHT COLUMN: ATTACK CONFIGURATION & REAL-TIME ARENA (7 Cols) */}
-        <div className="lg:col-span-7 space-y-4">
-          
-          {/* CONFIGURATION & TRIGGER BOX */}
-          <div className="bg-[#070D19] border border-cyan-900/30 rounded-xl p-4 shadow-md space-y-4">
-            <div className="flex items-center justify-between pb-2.5 border-b border-slate-800">
+        {/* RIGHT COLUMN: 2. Configure & Run + 3. Pipeline Result */}
+        <div className="lg:col-span-7 space-y-5">
+          {/* Step 2: Parameters & Launch */}
+          <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center space-x-2">
-                <Crosshair className="w-4 h-4 text-emerald-400" />
-                <h3 className="text-xs font-bold text-white uppercase tracking-wider font-mono">
-                  2. Attack Parameters & AI Defender Configuration
+                <Crosshair className="w-4 h-4 text-blue-600" />
+                <h3 className="text-sm font-bold text-slate-900">
+                  2. Run Simulation
                 </h3>
               </div>
-              <span className="text-[10px] text-cyan-400 font-mono font-bold">
+              <span className="text-xs font-medium text-slate-500">
                 {selectedScenario?.cve_mitre_ref?.split('(')[0] || 'MITRE ATT&CK'}
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="text-[10px] font-bold text-slate-400 uppercase font-mono block mb-1">
-                  Target Destination IP
+                <label className="text-xs font-semibold text-slate-600 block mb-1">
+                  Target IP
                 </label>
                 <input
                   type="text"
                   value={targetIp}
                   onChange={(e) => setTargetIp(e.target.value)}
-                  className="w-full bg-[#050A14] border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-cyan-300 font-mono focus:outline-none focus:border-cyan-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
               <div>
-                <label className="text-[10px] font-bold text-slate-400 uppercase font-mono block mb-1">
-                  Packet Burst Count
+                <label className="text-xs font-semibold text-slate-600 block mb-1">
+                  Packets Count
                 </label>
                 <input
                   type="number"
@@ -264,330 +243,278 @@ export default function AttackSimulatorPage({ onNavigateToThreats }) {
                   max="500"
                   value={packetCount}
                   onChange={(e) => setPacketCount(e.target.value)}
-                  className="w-full bg-[#050A14] border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-cyan-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
               <div>
-                <label className="text-[10px] font-bold text-slate-400 uppercase font-mono block mb-1">
-                  Autonomous IPS Defender
+                <label className="text-xs font-semibold text-slate-600 block mb-1">
+                  Auto-Block Defender
                 </label>
-                <div 
+                <div
                   onClick={() => setAutoMitigate(!autoMitigate)}
-                  className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg border cursor-pointer select-none text-xs font-mono font-bold transition-all ${
+                  className={`flex items-center justify-between px-3 py-2 rounded-xl border cursor-pointer select-none text-xs font-semibold transition-all ${
                     autoMitigate
-                      ? 'bg-emerald-950/30 border-emerald-500/50 text-emerald-300'
-                      : 'bg-slate-900 border-slate-700 text-slate-400'
+                      ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
+                      : 'bg-slate-50 border-slate-200 text-slate-600'
                   }`}
                 >
-                  <span>{autoMitigate ? 'Active (Auto-Block)' : 'Observer Mode'}</span>
-                  <div className={`w-3.5 h-3.5 rounded-full flex items-center justify-center text-[9px] ${
-                    autoMitigate ? 'bg-emerald-500 text-black' : 'bg-slate-700 text-slate-300'
-                  }`}>
+                  <span>{autoMitigate ? 'Enabled' : 'Observe Only'}</span>
+                  <div
+                    className={`w-4 h-4 rounded-full flex items-center justify-center ${
+                      autoMitigate ? 'bg-emerald-600 text-white' : 'bg-slate-300 text-white'
+                    }`}
+                  >
                     {autoMitigate && <Check className="w-2.5 h-2.5 stroke-[3]" />}
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Launch Action Button */}
             <button
               onClick={handleLaunchAttack}
               disabled={executing}
-              className={`w-full py-3 rounded-xl font-black text-sm tracking-wider uppercase font-mono flex items-center justify-center space-x-2 transition-all cursor-pointer shadow-lg ${
+              className={`w-full py-3 rounded-xl font-bold text-sm flex items-center justify-center space-x-2 transition-all cursor-pointer shadow-xs ${
                 executing
-                  ? 'bg-slate-800 text-slate-400 border border-slate-700 cursor-not-allowed'
+                  ? 'bg-slate-100 text-slate-500 border border-slate-200 cursor-not-allowed'
                   : selectedScenario?.category === 'BENIGN'
-                  ? 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-[0_0_20px_rgba(16,185,129,0.4)] border border-emerald-400/50'
-                  : 'bg-gradient-to-r from-red-600 via-rose-600 to-red-700 hover:from-red-500 hover:to-rose-500 text-white shadow-[0_0_20px_rgba(239,68,68,0.4)] border border-red-400/50'
+                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                  : 'bg-blue-600 hover:bg-blue-700 text-white'
               }`}
             >
               {executing ? (
                 <>
-                  <div className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-                  <span>Transmitting & Evaluating in Real-Time...</span>
+                  <div className="w-4 h-4 border-2 border-slate-400 border-t-slate-700 rounded-full animate-spin" />
+                  <span>Running AI Detection Pipeline...</span>
                 </>
               ) : (
                 <>
-                  <Zap className="w-4 h-4 text-amber-300 fill-amber-300" />
-                  <span>🚀 Launch Attack & Verify AI Detection</span>
+                  <Zap className="w-4 h-4" />
+                  <span>Launch Test Attack & Verify Detection</span>
                 </>
               )}
             </button>
 
             {errorMsg && (
-              <div className="p-2.5 bg-red-950/40 border border-red-500/50 rounded-lg text-red-300 text-xs font-mono">
+              <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs font-medium">
                 {errorMsg}
               </div>
             )}
           </div>
 
-          {/* REAL-TIME DETECTION PIPELINE VISUALIZER */}
-          <div className="bg-[#070D19] border border-cyan-900/30 rounded-xl p-4 shadow-md space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-800">
+          {/* Step 3: Live Progress Steps */}
+          <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-3">
+            <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
               <div className="flex items-center space-x-2">
-                <Activity className="w-4 h-4 text-cyan-400" />
-                <h3 className="text-xs font-bold text-white uppercase tracking-wider font-mono">
-                  3. Real-Time Detection Pipeline Execution
+                <Activity className="w-4 h-4 text-blue-600" />
+                <h3 className="text-sm font-bold text-slate-900">
+                  3. Detection Pipeline Progress
                 </h3>
               </div>
-              <span className="text-[10px] text-slate-400 font-mono">
-                {executing ? 'Processing Pipeline...' : simulationResult ? 'Verified Complete' : 'Awaiting Trigger'}
+              <span className="text-xs font-medium text-slate-500">
+                {executing ? 'Processing...' : simulationResult ? 'Complete' : 'Ready'}
               </span>
             </div>
 
-            {/* Pipeline Stage Progress Bar */}
-            <div className="grid grid-cols-5 gap-1.5 pt-1">
+            <div className="grid grid-cols-5 gap-2">
               {[
-                { step: 1, label: 'Injection', desc: 'Packet Burst' },
-                { step: 2, label: 'Extraction', desc: '40 CIC Features' },
-                { step: 3, label: 'Random Forest', desc: 'ML Inference' },
-                { step: 4, label: 'Explainable AI', desc: 'XAI Attribution' },
-                { step: 5, label: 'Active Defense', desc: 'Firewall IPS' },
+                { step: 1, label: 'Send Burst', desc: 'Simulate Flow' },
+                { step: 2, label: 'Features', desc: 'Extract Stats' },
+                { step: 3, label: 'AI Model', desc: 'Random Forest' },
+                { step: 4, label: 'Explain AI', desc: 'Top Signals' },
+                { step: 5, label: 'Auto-Block', desc: 'Protect Host' },
               ].map((s) => {
                 const isPassed = activeStep >= s.step || (!executing && simulationResult);
                 const isCurrent = activeStep === s.step && executing;
                 return (
                   <div
                     key={s.step}
-                    className={`p-2 rounded-lg border text-center transition-all ${
+                    className={`p-2.5 rounded-xl border text-center transition-all ${
                       isCurrent
-                        ? 'bg-cyan-950/60 border-cyan-400 shadow-[0_0_10px_rgba(6,182,212,0.4)] animate-pulse'
+                        ? 'bg-blue-50 border-blue-400 text-blue-800 animate-pulse'
                         : isPassed
-                        ? 'bg-emerald-950/30 border-emerald-500/50 text-emerald-300'
-                        : 'bg-[#050A14] border-slate-800 text-slate-500'
+                        ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                        : 'bg-slate-50 border-slate-200 text-slate-400'
                     }`}
                   >
-                    <div className="text-[10px] font-bold font-mono uppercase">{s.label}</div>
-                    <div className="text-[9px] text-slate-400 truncate">{s.desc}</div>
+                    <div className="text-xs font-bold">{s.label}</div>
+                    <div className="text-[10px] opacity-80 truncate">{s.desc}</div>
                   </div>
                 );
               })}
             </div>
           </div>
 
-          {/* SIMULATION VERDICT & TELEMETRY REPORT */}
+          {/* Simulation Result Card */}
           {simulationResult && (
-            <div className="bg-[#070D19] border border-emerald-500/50 rounded-xl p-4 shadow-[0_0_25px_rgba(16,185,129,0.15)] space-y-4 animate-in fade-in duration-300">
-              
-              {/* Verdict Header Banner */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-800 gap-2">
+            <div className="bg-white border border-emerald-300 rounded-2xl p-5 shadow-xs space-y-4 animate-in fade-in duration-300">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 gap-2">
                 <div>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 inline-flex items-center space-x-1">
-                    <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                    <span>Intrusion Detection Verified</span>
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center space-x-1">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Detection Verified</span>
                   </span>
-                  <h4 className="text-base font-black text-white font-mono mt-1">
+                  <h4 className="text-lg font-bold text-slate-900 mt-1">
                     Detected: {simulationResult.pipeline_telemetry.ai_inference.predicted_class}
                   </h4>
                 </div>
-                <div className="text-right">
-                  <div className="text-2xl font-black text-cyan-400 font-mono">
+                <div className="sm:text-right">
+                  <div className="text-2xl font-bold text-blue-600">
                     {simulationResult.pipeline_telemetry.ai_inference.confidence_percentage}
                   </div>
-                  <div className="text-[10px] text-slate-400 font-mono">AI Model Confidence</div>
+                  <div className="text-xs text-slate-500">AI Confidence</div>
                 </div>
               </div>
 
-              {/* 4 Telemetry Metrics */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                <div className="bg-[#050A14] p-2.5 rounded-lg border border-slate-800 font-mono">
-                  <span className="text-[9px] text-slate-400 uppercase block">Inference Latency</span>
-                  <span className="text-sm font-bold text-white">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                  <span className="text-[11px] text-slate-500 font-medium block">Detection Time</span>
+                  <span className="text-sm font-bold text-slate-900">
                     {simulationResult.pipeline_telemetry.ai_inference.inference_latency_ms} ms
                   </span>
                 </div>
-                <div className="bg-[#050A14] p-2.5 rounded-lg border border-slate-800 font-mono">
-                  <span className="text-[9px] text-slate-400 uppercase block">Probability Margin</span>
-                  <span className="text-sm font-bold text-emerald-400">
+                <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                  <span className="text-[11px] text-slate-500 font-medium block">Confidence Margin</span>
+                  <span className="text-sm font-bold text-emerald-600">
                     +{((simulationResult.pipeline_telemetry.ai_inference.probability_margin || 0.95) * 100).toFixed(1)}%
                   </span>
                 </div>
-                <div className="bg-[#050A14] p-2.5 rounded-lg border border-slate-800 font-mono">
-                  <span className="text-[9px] text-slate-400 uppercase block">Features Evaluated</span>
-                  <span className="text-sm font-bold text-cyan-300">
-                    {simulationResult.pipeline_telemetry.feature_extraction.features_extracted_count} metrics
+                <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                  <span className="text-[11px] text-slate-500 font-medium block">Metrics Checked</span>
+                  <span className="text-sm font-bold text-blue-600">
+                    {simulationResult.pipeline_telemetry.feature_extraction.features_extracted_count} features
                   </span>
                 </div>
-                <div className="bg-[#050A14] p-2.5 rounded-lg border border-slate-800 font-mono">
-                  <span className="text-[9px] text-slate-400 uppercase block">Defense Action</span>
-                  <span className="text-sm font-bold text-purple-400 truncate block" title={simulationResult.pipeline_telemetry.autonomous_active_defense.action}>
+                <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                  <span className="text-[11px] text-slate-500 font-medium block">Response Action</span>
+                  <span className="text-sm font-bold text-slate-900 truncate block">
                     {simulationResult.pipeline_telemetry.autonomous_active_defense.final_state}
                   </span>
                 </div>
               </div>
 
-              {/* Explainable AI (XAI) Attribution Bar Section */}
-              <div className="space-y-2 pt-2 border-t border-slate-800/80">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-white font-mono flex items-center space-x-1.5">
-                    <Cpu className="w-3.5 h-3.5 text-cyan-400" />
-                    <span>Explainable AI (XAI) Feature Attribution</span>
-                  </span>
-                  <span className="text-[10px] text-slate-400 font-mono">Why the AI Flagged This Flow</span>
+              {/* Top Explainable Signals */}
+              <div className="space-y-2 pt-2 border-t border-slate-100">
+                <div className="flex items-center space-x-1.5 text-xs font-bold text-slate-800">
+                  <Cpu className="w-4 h-4 text-blue-600" />
+                  <span>Why the AI Flagged This Traffic</span>
                 </div>
-
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   {simulationResult.pipeline_telemetry.xai_attribution.top_features.map((feat, idx) => (
-                    <div key={idx} className="bg-[#050A14] p-2 rounded-lg border border-slate-800/80 space-y-1">
-                      <div className="flex items-center justify-between text-[11px] font-mono">
-                        <span className="text-slate-300 font-semibold">{feat.label || feat.feature}</span>
-                        <div className="flex items-center space-x-2">
-                          <span className="text-cyan-400">{feat.value}</span>
-                          <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-cyan-950 text-cyan-300 border border-cyan-800">
-                            {feat.direction}
-                          </span>
-                        </div>
+                    <div key={idx} className="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-1">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-slate-700 font-semibold">{feat.label || feat.feature}</span>
+                        <span className="font-mono text-blue-600 font-semibold">{feat.value}</span>
                       </div>
-                      <div className="w-full bg-slate-900 h-1.5 rounded-full overflow-hidden">
-                        <div
-                          className="bg-gradient-to-r from-cyan-500 to-blue-500 h-full rounded-full"
-                          style={{ width: feat.importance || '80%' }}
-                        />
+                      <div className="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
+                        <div className="bg-blue-600 h-full rounded-full" style={{ width: feat.importance || '80%' }} />
                       </div>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* Host Firewall Defense Confirmation */}
+              {/* Quarantine Notice */}
               {simulationResult.pipeline_telemetry.autonomous_active_defense.quarantine_rule && (
-                <div className="p-3 bg-purple-950/30 border border-purple-500/40 rounded-xl space-y-1 text-xs font-mono">
-                  <div className="flex items-center justify-between text-purple-300 font-bold">
-                    <span className="flex items-center space-x-1.5">
-                      <Lock className="w-3.5 h-3.5" />
-                      <span>Autonomous Windows Firewall Rule Injected</span>
-                    </span>
-                    <span className="text-emerald-400">
-                      Isolated in {simulationResult.pipeline_telemetry.autonomous_active_defense.mitigation_latency_ms} ms
-                    </span>
-                  </div>
-                  <div className="text-[11px] text-slate-300">
-                    Rule Name: <span className="text-purple-200">{simulationResult.pipeline_telemetry.autonomous_active_defense.quarantine_rule}</span>
-                  </div>
-                  <div className="text-[10px] text-slate-400">
-                    Subsequent connection attempts from attacker {simulationResult.target.simulated_attacker_ip} are immediately dropped at kernel level.
-                  </div>
+                <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between text-xs">
+                  <span className="flex items-center space-x-2 text-emerald-800 font-semibold">
+                    <Lock className="w-4 h-4" />
+                    <span>Firewall Defense Applied ({simulationResult.pipeline_telemetry.autonomous_active_defense.quarantine_rule})</span>
+                  </span>
+                  <span className="text-emerald-700 font-bold">
+                    {simulationResult.pipeline_telemetry.autonomous_active_defense.mitigation_latency_ms} ms
+                  </span>
                 </div>
               )}
-
-              {/* Proof Certificate for Academic Guide */}
-              <div className="p-3 bg-slate-900/60 border border-slate-800 rounded-xl flex items-center justify-between text-xs font-mono">
-                <span className="text-slate-300">
-                  Academic Proof: <span className="text-cyan-300 font-bold">{simulationResult.academic_verification.proof_of_detection}</span>
-                </span>
-                <span className="text-emerald-400 font-bold">✓ 100% Ground Truth Match</span>
-              </div>
             </div>
           )}
-
         </div>
       </div>
 
-      {/* ========================================================= */}
-      {/* GUIDE EVALUATION WIZARD MODAL (For Academic Evaluation)  */}
-      {/* ========================================================= */}
+      {/* Guide Evaluation Modal */}
       {showGuideModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="bg-[#091122] border border-cyan-500/50 rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-5">
-            
-            {/* Modal Header */}
-            <div className="flex items-start justify-between pb-4 border-b border-slate-800">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+          <div className="bg-white border border-slate-200 rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-5">
+            <div className="flex items-start justify-between pb-4 border-b border-slate-100">
               <div>
-                <span className="text-[10px] font-bold text-cyan-400 uppercase font-mono tracking-wider">
-                  MCA Project Viva & Guide Evaluation Certificate
+                <span className="text-xs font-semibold text-blue-600 uppercase">
+                  Academic Project Evaluation Summary
                 </span>
-                <h3 className="text-lg sm:text-xl font-black text-white mt-1">
-                  CyberSOC IDS: AI Intrusion Detection vs. Scanner Verification
+                <h3 className="text-xl font-bold text-slate-900 mt-0.5">
+                  CyberShield AI: Real-Time Intrusion Detection Verification
                 </h3>
               </div>
               <button
                 onClick={() => setShowGuideModal(false)}
-                className="text-slate-400 hover:text-white text-lg p-1 rounded-lg hover:bg-slate-800 cursor-pointer"
+                className="text-slate-400 hover:text-slate-700 text-lg p-1 cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
-            {/* Guide Explainer Note */}
-            <div className="p-3.5 bg-blue-950/30 border border-blue-500/30 rounded-xl text-xs text-slate-300 leading-relaxed space-y-2">
-              <p className="font-bold text-blue-300 text-sm">
-                📌 Key Distinctions for the Project Guide:
+            <div className="p-4 bg-blue-50 border border-blue-200 rounded-xl text-xs text-slate-700 leading-relaxed space-y-2">
+              <p className="font-bold text-blue-900 text-sm">Key Project Architecture Proof:</p>
+              <p>
+                <strong>Traditional Port Scanner (Nmap):</strong> Only checks open ports statically; it does not inspect live traffic or neutralize threats.
               </p>
               <p>
-                <strong>Port Scanner (Nmap tool):</strong> An active reconnaissance tool that sends probes outwards to see what ports are open. It does <em>not</em> detect attacks or defend the system.
-              </p>
-              <p>
-                <strong>CyberSOC IDS (This System):</strong> An intelligent passive-and-active Intrusion Detection System that continuously sniffs incoming packets, extracts 78 statistical flow features, runs a trained <strong>Random Forest Machine Learning model</strong>, predicts threats in &lt;2ms, and automatically creates Windows Firewall rules to block attackers.
+                <strong>CyberShield AI (This Application):</strong> Continuously captures live packets and HTTP traffic from the E-Learning LMS, evaluates behavior using a trained Random Forest model + Isolation Forest + OWASP security rules in milliseconds, and autonomously blocks attackers.
               </p>
             </div>
 
-            {/* Architecture & AI Metadata Grid */}
             {guideSummary && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
-                <div className="p-3 bg-[#060D1E] rounded-xl border border-slate-800 space-y-1.5">
-                  <span className="text-slate-400 text-[10px] uppercase font-bold block">Machine Learning Architecture</span>
-                  <div className="text-white font-bold">{guideSummary.ai_engine_metadata.model_type}</div>
-                  <div className="text-cyan-400">{guideSummary.ai_engine_metadata.estimators_count} Decision Trees &bull; 40 Feature Dimensions</div>
-                  <div className="text-slate-300 text-[11px]">Trained on: {guideSummary.ai_engine_metadata.trained_on_dataset}</div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+                  <span className="text-slate-500 font-semibold uppercase block">ML Model Architecture</span>
+                  <div className="text-slate-900 font-bold text-sm">{guideSummary.ai_engine_metadata.model_type}</div>
+                  <div className="text-blue-600 font-medium">{guideSummary.ai_engine_metadata.estimators_count} Trees &bull; {guideSummary.ai_engine_metadata.trained_on_dataset}</div>
                 </div>
-
-                <div className="p-3 bg-[#060D1E] rounded-xl border border-slate-800 space-y-1.5">
-                  <span className="text-slate-400 text-[10px] uppercase font-bold block">Performance & Accuracy</span>
-                  <div className="text-emerald-400 font-bold">{guideSummary.ai_engine_metadata.benchmark_accuracy}</div>
-                  <div className="text-white">Detection Latency: {guideSummary.ai_engine_metadata.detection_latency}</div>
-                  <div className="text-slate-300 text-[11px]">Classes: {guideSummary.ai_engine_metadata.detected_classes.join(', ')}</div>
+                <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+                  <span className="text-slate-500 font-semibold uppercase block">Accuracy & Latency</span>
+                  <div className="text-emerald-600 font-bold text-sm">{guideSummary.ai_engine_metadata.benchmark_accuracy}</div>
+                  <div className="text-slate-700">Speed: {guideSummary.ai_engine_metadata.detection_latency}</div>
                 </div>
               </div>
             )}
 
-            {/* Comparison Matrix: Nmap/Snort vs CyberSOC */}
-            <div className="space-y-2">
-              <h4 className="text-xs font-bold text-white uppercase font-mono tracking-wider">
-                Comparison: Traditional Tools (Nmap / Snort) vs. CyberSOC AI IDS
-              </h4>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left font-mono text-[11px] border border-slate-800">
-                  <thead className="bg-[#060D1E] text-slate-400 uppercase text-[10px]">
-                    <tr>
-                      <th className="p-2.5 border-b border-slate-800">Capability</th>
-                      <th className="p-2.5 border-b border-slate-800">Traditional Nmap / Snort</th>
-                      <th className="p-2.5 border-b border-slate-800 text-cyan-300">CyberSOC Inbuilt AI</th>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
+                <thead className="bg-slate-50 text-slate-600 uppercase">
+                  <tr>
+                    <th className="p-3 border-b border-slate-200">Capability</th>
+                    <th className="p-3 border-b border-slate-200">Traditional Nmap / Snort</th>
+                    <th className="p-3 border-b border-slate-200 text-blue-700">CyberShield AI</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-slate-700">
+                  {guideSummary?.detection_vs_traditional_comparison?.map((row, idx) => (
+                    <tr key={idx}>
+                      <td className="p-3 font-semibold text-slate-900">{row.capability}</td>
+                      <td className="p-3 text-slate-500">{row.traditional_nmap_snort}</td>
+                      <td className="p-3 text-emerald-700 font-semibold">{row.cybersoc_inbuilt_ai}</td>
                     </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-800/60 text-slate-300">
-                    {guideSummary?.detection_vs_traditional_comparison?.map((row, idx) => (
-                      <tr key={idx} className="hover:bg-slate-800/30">
-                        <td className="p-2.5 font-bold text-white">{row.capability}</td>
-                        <td className="p-2.5 text-rose-400">{row.traditional_nmap_snort}</td>
-                        <td className="p-2.5 text-emerald-400 font-bold">{row.cybersoc_inbuilt_ai}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                  ))}
+                </tbody>
+              </table>
             </div>
 
-            {/* Modal Actions */}
-            <div className="flex items-center justify-end space-x-3 pt-3 border-t border-slate-800">
+            <div className="flex justify-end space-x-3 pt-3 border-t border-slate-100">
               <button
                 onClick={() => window.print()}
-                className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono text-xs rounded-xl transition-colors cursor-pointer"
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl cursor-pointer"
               >
-                🖨️ Print Evaluation Summary
+                Print Summary
               </button>
               <button
                 onClick={() => setShowGuideModal(false)}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-mono text-xs font-bold rounded-xl transition-colors cursor-pointer"
+                className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-xl cursor-pointer"
               >
-                Close Window
+                Close
               </button>
             </div>
-
           </div>
         </div>
       )}
-
     </div>
   );
 }
