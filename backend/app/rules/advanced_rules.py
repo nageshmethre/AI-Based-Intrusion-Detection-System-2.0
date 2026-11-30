@@ -80,10 +80,11 @@ class AdvancedRuleEngine:
         self, src_ip: str, dst_ip: str, dst_port: int, window_sec: float = 5.0, min_unique_sources: int = 5, min_packets: int = 40
     ) -> Optional[Dict[str, Any]]:
         """Identify multi-source distributed traffic bursts targeting a single destination service."""
-        # Ignore broadcast, multicast (224.0.0.0/4, ff00::/8) and service discovery ports (mDNS, SSDP, LLMNR, DHCP)
+        # Ignore broadcast, multicast (224.0.0.0/4, ff00::/8), link-local and discovery/multicast ports
         if (
-            dst_ip.startswith(("224.", "239.", "255.", "ff02:", "ff05:", "ff01:"))
-            or dst_port in (5353, 1900, 5355, 67, 68)
+            dst_ip.startswith(("224.", "239.", "255.", "ff0", "ff1", "fe80:"))
+            or dst_port in (0, 5353, 1900, 5355, 67, 68, 123)
+            or src_ip.startswith(("fe80:", "ff0"))
         ):
             return None
 
@@ -127,6 +128,9 @@ class AdvancedRuleEngine:
     ) -> Optional[Dict[str, Any]]:
         """Identify repetitive periodic beaconing intervals characteristic of Botnet C2 communication."""
         if src_ip in ["127.0.0.1", "::1"] or dst_ip in ["127.0.0.1", "::1"]:
+            return None
+        # Ignore legitimate web traffic, encrypted DNS, NTP, and local multicast
+        if dst_port in (80, 443, 8080, 8443, 53, 853, 123) or dst_ip.startswith(("224.", "239.", "ff", "fe80:")):
             return None
 
         pair = (src_ip, dst_ip)

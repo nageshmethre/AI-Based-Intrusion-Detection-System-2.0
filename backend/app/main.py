@@ -24,6 +24,9 @@ from backend.app.api.routes import router as api_router
 from backend.app.api.websockets import ws_router, ws_manager
 from backend.app.defense.firewall import active_defense_manager
 from backend.app.notifications.webhook import notification_dispatcher
+from backend.app.lms.routes import router as lms_router
+from backend.app.lms.seed_data import seed_lms_database
+from backend.app.security.middleware import CyberShieldTelemetryMiddleware
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 logger = logging.getLogger("SOC_Core")
@@ -321,6 +324,13 @@ async def lifespan(app: FastAPI):
     logger.info("Initializing SOC Detection Engine and Database...")
     init_db()
 
+    # Seed LMS courses, lectures, quizzes and demo users
+    _seed_db = SessionLocal()
+    try:
+        seed_lms_database(_seed_db)
+    finally:
+        _seed_db.close()
+
     # Register event loop with WS manager
     loop = asyncio.get_running_loop()
     ws_manager.set_loop(loop)
@@ -387,8 +397,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# CyberShield Real-Time Security Telemetry Middleware
+app.add_middleware(CyberShieldTelemetryMiddleware)
+
 # Register Routers
 app.include_router(api_router)
+app.include_router(lms_router)
 app.include_router(ws_router)
 
 

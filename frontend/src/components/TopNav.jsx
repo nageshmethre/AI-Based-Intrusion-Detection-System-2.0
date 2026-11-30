@@ -9,7 +9,8 @@ import {
   Clock,
   Crosshair,
   Settings,
-  Zap
+  Zap,
+  GraduationCap
 } from 'lucide-react';
 
 export default function TopNav({ activeTab, setActiveTab, wsStatus, alertCount = 0 }) {
@@ -39,6 +40,7 @@ export default function TopNav({ activeTab, setActiveTab, wsStatus, alertCount =
   }, []);
 
   const navItems = [
+    { id: 'lms-portal', label: '🎓 E-Learning LMS', icon: GraduationCap },
     { id: 'overview', label: 'Live Monitor', icon: Activity },
     { id: 'attack-simulator', label: '⚡ Attack Lab', icon: Zap },
     { id: 'threats', label: 'Threats', icon: Shield, badge: alertCount },
@@ -61,10 +63,10 @@ export default function TopNav({ activeTab, setActiveTab, wsStatus, alertCount =
         </div>
         <div className="flex-shrink-0">
           <h1 className="text-sm sm:text-base font-black tracking-wider text-white uppercase leading-none">
-            CYBERSOC IDS
+            CYBERSHIELD AI
           </h1>
           <p className="text-[10px] text-cyan-400 font-medium tracking-wide mt-0.5">
-            AI-Based Intrusion Detection System
+            AI IDS & E-Learning SOC Platform
           </p>
         </div>
       </div>

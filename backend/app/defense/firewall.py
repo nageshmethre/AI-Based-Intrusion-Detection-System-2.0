@@ -122,6 +122,14 @@ class ActiveDefenseManager:
             pass
         return False
 
+    def is_blocked(self, ip_str: str) -> bool:
+        """Check if an IP address is actively quarantined/blocked."""
+        return ip_str.strip() in self.blocked_ips
+
+    def get_block_info(self, ip_str: str) -> Dict[str, Any]:
+        """Retrieve quarantine metadata for an IP address."""
+        return self.blocked_ips.get(ip_str.strip(), {})
+
     def block_ip(
         self,
         ip: str,

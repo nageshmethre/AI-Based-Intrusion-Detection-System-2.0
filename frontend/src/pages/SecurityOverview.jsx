@@ -676,8 +676,8 @@ export default function SecurityOverview({
               ))}
             </div>
 
-            {/* Live Network Event Stream */}
-            <div className="bg-[#070D19] border border-cyan-900/30 rounded-xl p-3 shadow-md h-[270px] flex flex-col justify-between">
+            {/* Live Network Event Stream - Fully Balanced & Filled */}
+            <div className="bg-[#070D19] border border-cyan-900/30 rounded-xl p-3 shadow-md h-[385px] max-h-[385px] flex flex-col justify-between">
               <div className="flex items-center justify-between pb-2 border-b border-slate-800">
                 <h4 className="text-xs font-bold text-white uppercase tracking-wider font-mono">
                   LIVE NETWORK EVENT STREAM (Real-Time)
@@ -715,7 +715,7 @@ export default function SecurityOverview({
               </div>
 
               {/* Table Body */}
-              <div className="overflow-x-auto flex-1 pt-1">
+              <div className="overflow-x-auto overflow-y-auto flex-1 pt-1 max-h-[300px] scrollbar-thin scrollbar-thumb-slate-800">
                 <table className="w-full text-left font-mono text-[11px]">
                   <thead className="text-slate-400 uppercase text-[10px] border-b border-slate-800/80">
                     <tr>
@@ -774,6 +774,17 @@ export default function SecurityOverview({
                     })}
                   </tbody>
                 </table>
+              </div>
+
+              {/* Event Stream Live Telemetry Footer Bar */}
+              <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px] font-mono text-slate-400">
+                <span className="flex items-center text-cyan-400 font-semibold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse mr-1.5"></span>
+                  Real-Time Deep Packet Inspection Feed Active
+                </span>
+                <span className="text-slate-500 font-mono">
+                  {combinedEvents.length} Recent Packets Captured
+                </span>
               </div>
             </div>
           </div>
@@ -913,7 +924,7 @@ export default function SecurityOverview({
             </div>
 
             {/* Box 3: Live Terminal (Compact & Symmetrical) */}
-            <div className="h-[235px] max-h-[235px] overflow-hidden">
+            <div className="h-[385px] max-h-[385px] overflow-hidden">
               <LiveTerminal 
                 liveEvents={liveEvents} 
                 liveAlerts={liveAlerts}

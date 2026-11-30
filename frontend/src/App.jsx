@@ -6,6 +6,7 @@ import ThreatDetection from './pages/ThreatDetection';
 import NetworkScanner from './pages/NetworkScanner';
 import WebAttackScanner from './pages/WebAttackScanner';
 import AttackSimulatorPage from './pages/AttackSimulatorPage';
+import LMSPortal from './pages/lms/LMSPortal';
 import ModelPerformance from './pages/ModelPerformance';
 import SecurityLogs from './pages/SecurityLogs';
 import SettingsPage from './pages/SettingsPage';
@@ -150,7 +151,10 @@ export default function App() {
       />
 
       {/* Dynamic Main Workspace Content (Full Width) */}
-      <main className="flex-1 p-3 sm:p-4 lg:p-5 overflow-y-auto bg-[#050811]">
+      <main className={`flex-1 overflow-y-auto ${activeTab === 'lms-portal' ? 'p-0 bg-[#F8FAFC]' : 'p-3 sm:p-4 lg:p-5 bg-[#050811]'}`}>
+          {activeTab === 'lms-portal' && (
+            <LMSPortal onSwitchToSOC={() => setActiveTab('overview')} />
+          )}
           {activeTab === 'overview' && (
             <SecurityOverview 
               pulseHistory={pulseHistory} 
