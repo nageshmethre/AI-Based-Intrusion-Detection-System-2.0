@@ -1,0 +1,55 @@
+{
+  "created_at": "2026-12-11T05:36:53.551181Z",
+  "files": {
+    "backend/app/main.py": {
+      "exists": true,
+      "sha256": "4a5397b3f2ae2a7da4bf3f48316ce2584b9dd1d459271a76f1375fc65ebd010e",
+      "size_bytes": 24814
+    },
+    "backend/app/config.py": {
+      "exists": true,
+      "sha256": "4cb9dcf4eed3858d77239d14568bbc5612bcb97f3fb74332273f7af95f016b1f",
+      "size_bytes": 2208
+    },
+    "backend/app/defense/firewall.py": {
+      "exists": true,
+      "sha256": "6b11231daba836e395f0f70d7d8b11685319dcac51611f8e7e26a376fe6c5ed8",
+      "size_bytes": 49558
+    },
+    "backend/app/ml/detector.py": {
+      "exists": true,
+      "sha256": "00173b5097f5393f098aa78a8ff89597169bfb8f0db8427f6d65ae3a140d5d79",
+      "size_bytes": 9854
+    },
+    "backend/app/api/routes.py": {
+      "exists": true,
+      "sha256": "a48f1105c26a08257ebcd0a73f1e5041aa071df0227663d65a269536d26b6df7",
+      "size_bytes": 90818
+    },
+    "backend/app/scanner/network_scanner.py": {
+      "exists": true,
+      "sha256": "f37b4b0cff9c0a620569346a0622171c23eac89ff37a7ec2bcf37e85c4800631",
+      "size_bytes": 32807
+    },
+    "backend/app/scanner/web_scanner.py": {
+      "exists": true,
+      "sha256": "7be708b44e20ec7d5b569cc26f3a55667607cba9ed8a97a515ea1f05fcd7b8ad",
+      "size_bytes": 55297
+    },
+    "backend/saved_models/random_forest_cicids2017.joblib": {
+      "exists": true,
+      "sha256": "6f066ed061134c036a16bcd362ff6e7df341d1fff3babee348f7b16d010c2830",
+      "size_bytes": 250337
+    },
+    "backend/saved_models/feature_scaler.joblib": {
+      "exists": true,
+      "sha256": "e7ffe4aa5b6fc845b0a7f1d33d789fe35240bc752e506b448b7a28b547c96355",
+      "size_bytes": 1934
+    },
+    "backend/saved_models/model_metrics.json": {
+      "exists": true,
+      "sha256": "2236addd2fbf93c9ef017dd80a17c781dc7d4d945bf767662fe62f9d0fc1113d",
+      "size_bytes": 7469
+    }
+  }
+}

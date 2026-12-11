@@ -4,12 +4,13 @@ import time
 from collections import defaultdict
 from typing import Dict, List, Optional, Any
 from backend.app.config import settings
+from backend.app.rules.advanced_rules import is_broadcast_or_multicast
 
 
 class AbnormalConnectionDetector:
     """Detects SYN floods and anomalous connection bursts."""
 
-    def __init__(self, syn_threshold: int = 40, window_seconds: float = 3.0):
+    def __init__(self, syn_threshold: int = 50, window_seconds: float = 3.0):
         self.syn_threshold = syn_threshold
         self.window_seconds = window_seconds
         # Structure: dst_ip -> list of timestamps
@@ -20,7 +21,7 @@ class AbnormalConnectionDetector:
         self, src_ip: str, dst_ip: str, dst_port: int, protocol: str, tcp_flags: Dict[str, bool]
     ) -> Optional[Dict[str, Any]]:
         """Check for SYN flood indicators."""
-        if protocol != "TCP":
+        if protocol != "TCP" or is_broadcast_or_multicast(dst_ip):
             return None
 
         is_syn = tcp_flags.get("S", False) and not tcp_flags.get("A", False)

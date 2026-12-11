@@ -31,6 +31,8 @@ class NetworkEvent(Base):
     confidence = Column(Float, default=0.0)
     is_malicious = Column(Boolean, index=True, default=False)
     severity = Column(String(20), index=True, default="INFO")
+    event_source = Column(String(30), index=True, default="LIVE_NETWORK")  # LIVE_NETWORK, SIMULATED_LAB, REPLAYED
+    detection_latency_ms = Column(Float, default=0.0)
     
     # Raw feature dump / explainability
     features_json = Column(JSON, nullable=True)
@@ -52,13 +54,16 @@ class ThreatAlert(Base):
     protocol = Column(String(10), nullable=True)
 
     # Classification
-    detection_type = Column(String(30), index=True, nullable=False)  # MACHINE_LEARNING or RULE_BASED
-    threat_category = Column(String(50), index=True, nullable=False) # PortScan, DoS, BruteForce, Botnet, etc.
+    detection_type = Column(String(30), index=True, nullable=False)  # MACHINE_LEARNING, RULE_BASED, ANOMALY_DETECTION
+    threat_category = Column(String(50), index=True, nullable=False) # PortScan, DoS, BruteForce, Botnet, SQLi, XSS, Unknown Anomaly
     severity = Column(String(20), index=True, nullable=False)        # LOW, MEDIUM, HIGH, CRITICAL
-    confidence = Column(Float, default=1.0)
+    confidence = Column(Float, nullable=True)
+    event_source = Column(String(30), index=True, default="LIVE_NETWORK")
+    detection_latency_ms = Column(Float, default=0.0)
     
     # Remediation / SOC workflow
-    status = Column(String(20), index=True, default="OPEN")         # OPEN, INVESTIGATING, RESOLVED, FALSE_POSITIVE
+    status = Column(String(30), index=True, default="DETECTED")      # DETECTED, UNDER_INVESTIGATION, MITIGATION_RECOMMENDED, MITIGATION_ATTEMPTED, MITIGATION_VERIFIED, RESOLVED, FALSE_POSITIVE, OPEN
+    mitigation_status = Column(String(40), index=True, default="NONE")  # NONE, RECOMMENDED, ATTEMPTED, VERIFIED_BLOCKED, SIMULATED_MITIGATION
     details_json = Column(JSON, nullable=True)
 
 
@@ -101,8 +106,23 @@ class ScanHistory(Base):
     scan_type = Column(String(50), nullable=False)  # HOST_DISCOVERY, TCP_PORT_SCAN, SYN_SCAN
     hosts_found = Column(Integer, default=0)
     open_ports_count = Column(Integer, default=0)
+    duration_seconds = Column(Float, default=0.0)
     status = Column(String(20), default="COMPLETED")
+    error_message = Column(Text, nullable=True)
     summary_json = Column(JSON, nullable=True)
+
+
+class AuthorizedLabTarget(Base):
+    """Administrator-managed inventory of authorized laboratory scanning targets."""
+    __tablename__ = "authorized_lab_targets"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    target = Column(String(100), unique=True, index=True, nullable=False)
+    label = Column(String(120), nullable=False)
+    description = Column(Text, nullable=True)
+    is_active = Column(Boolean, default=True)
+    added_by = Column(String(64), default="Administrator")
+    created_at = Column(DateTime, default=datetime.utcnow)
 
 
 class DiscoveredHost(Base):
@@ -118,97 +138,6 @@ class DiscoveredHost(Base):
     is_alive = Column(Boolean, default=True)
     latency_ms = Column(Float, default=0.0)
     open_ports_json = Column(JSON, nullable=True)  # List of {port, service, banner, state}
-
-
-# =====================================================================
-# CYBERSHIELD LMS (E-LEARNING PLATFORM) MODELS
-# =====================================================================
-
-class LMSUser(Base):
-    """Students, Teachers, and Administrators for the E-Learning Platform."""
-    __tablename__ = "lms_users"
-
-    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
-    username = Column(String(64), unique=True, index=True, nullable=False)
-    email = Column(String(128), unique=True, index=True, nullable=False)
-    password_hash = Column(String(256), nullable=False)
-    full_name = Column(String(128), nullable=False)
-    role = Column(String(20), index=True, default="STUDENT")  # STUDENT, TEACHER, ADMIN
-    avatar_url = Column(String(256), nullable=True)
-    is_active = Column(Boolean, default=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    last_login = Column(DateTime, nullable=True)
-
-
-class LMSCourse(Base):
-    """Academic and technical courses offered on the platform."""
-    __tablename__ = "lms_courses"
-
-    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
-    title = Column(String(160), nullable=False)
-    description = Column(Text, nullable=False)
-    category = Column(String(64), index=True, default="Cybersecurity")
-    instructor_name = Column(String(128), default="Prof. CyberShield")
-    thumbnail_url = Column(String(256), nullable=True)
-    difficulty = Column(String(20), default="Beginner")  # Beginner, Intermediate, Advanced
-    duration_hours = Column(Float, default=4.5)
-    enrolled_count = Column(Integer, default=0)
-    created_at = Column(DateTime, default=datetime.utcnow)
-
-
-class LMSLesson(Base):
-    """Individual course modules containing lecture notes and video links."""
-    __tablename__ = "lms_lessons"
-
-    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
-    course_id = Column(Integer, index=True, nullable=False)
-    title = Column(String(160), nullable=False)
-    content = Column(Text, nullable=False)
-    video_url = Column(String(256), nullable=True)
-    order_index = Column(Integer, default=1)
-    duration_minutes = Column(Integer, default=15)
-
-
-class LMSEnrollment(Base):
-    """Tracks student enrollment and progress per course."""
-    __tablename__ = "lms_enrollments"
-
-    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
-    user_id = Column(Integer, index=True, nullable=False)
-    course_id = Column(Integer, index=True, nullable=False)
-    enrolled_at = Column(DateTime, default=datetime.utcnow)
-    progress_percent = Column(Float, default=0.0)
-    is_completed = Column(Boolean, default=False)
-    completed_at = Column(DateTime, nullable=True)
-
-
-class LMSQuiz(Base):
-    """Assessment multiple-choice questions for course knowledge checks."""
-    __tablename__ = "lms_quizzes"
-
-    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
-    course_id = Column(Integer, index=True, nullable=False)
-    question = Column(Text, nullable=False)
-    option_a = Column(String(256), nullable=False)
-    option_b = Column(String(256), nullable=False)
-    option_c = Column(String(256), nullable=False)
-    option_d = Column(String(256), nullable=False)
-    correct_option = Column(String(1), nullable=False)  # 'A', 'B', 'C', 'D'
-    explanation = Column(Text, nullable=True)
-
-
-class LMSQuizAttempt(Base):
-    """Quiz submission record with scoring and pass/fail outcome."""
-    __tablename__ = "lms_quiz_attempts"
-
-    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
-    user_id = Column(Integer, index=True, nullable=False)
-    course_id = Column(Integer, index=True, nullable=False)
-    score = Column(Integer, default=0)
-    total_questions = Column(Integer, default=0)
-    percentage = Column(Float, default=0.0)
-    passed = Column(Boolean, default=False)
-    attempted_at = Column(DateTime, default=datetime.utcnow)
 
 
 # =====================================================================
@@ -235,7 +164,38 @@ class SecurityEvent(Base):
     is_suspicious = Column(Boolean, index=True, default=False)
     threat_indicator = Column(String(64), index=True, default="NORMAL")  # SQLI, XSS, BRUTE_FORCE, ANOMALY
     detection_engine = Column(String(32), default="RULE_BASED")          # RULE_BASED, ISOLATION_FOREST, RANDOM_FOREST
+    event_source = Column(String(30), default="WEB_APPLICATION")
+    confidence = Column(Float, nullable=True)
     metadata_json = Column(JSON, nullable=True)
+
+
+class SecurityTestReport(Base):
+    """Persistent laboratory attack simulation test reports and lifecycle audit."""
+    __tablename__ = "security_test_reports"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    test_id = Column(String(64), unique=True, index=True, nullable=False)
+    scenario_id = Column(String(64), index=True, nullable=False)
+    scenario_name = Column(String(160), nullable=False)
+    category = Column(String(64), index=True, nullable=False)
+    status = Column(String(32), index=True, default="PENDING")  # PENDING, RUNNING, PROCESSING, DETECTED, NOT_DETECTED, COMPLETED, FAILED, INTERRUPTED
+    started_at = Column(DateTime, default=datetime.utcnow, index=True)
+    completed_at = Column(DateTime, nullable=True)
+    duration_ms = Column(Float, default=0.0)
+    processed_events_count = Column(Integer, default=0)
+    expected_detection = Column(String(80), nullable=False)
+    actual_detection = Column(String(80), nullable=True)
+    ai_classification = Column(String(80), nullable=True)
+    confidence_score = Column(Float, nullable=True)
+    threat_severity = Column(String(20), nullable=True)
+    detection_latency_ms = Column(Float, default=0.0)
+    mitigation_recommendation = Column(Text, nullable=True)
+    mitigation_status = Column(String(40), default="SIMULATED_NONE")
+    final_result = Column(String(20), index=True, default="PENDING")  # PASS, FAIL, PARTIAL, ERROR
+    error_message = Column(Text, nullable=True)
+    detection_evidence_json = Column(JSON, nullable=True)
+    timeline_json = Column(JSON, nullable=True)
+    alert_id = Column(Integer, nullable=True)
 
 
 class IncidentInvestigation(Base):
@@ -249,4 +209,75 @@ class IncidentInvestigation(Base):
     note = Column(Text, nullable=False)
     previous_status = Column(String(30), default="OPEN")
     new_status = Column(String(30), nullable=False)
+
+
+class SecurityResolutionReport(Base):
+    """Persistent AI Auto-Solve Resolution & Cross-Platform Port Hardening Reports (Windows / macOS / Linux)."""
+    __tablename__ = "security_resolution_reports"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    report_id = Column(String(64), unique=True, index=True, nullable=False)
+    timestamp = Column(DateTime, default=datetime.utcnow, index=True)
+    condition_type = Column(String(48), index=True, nullable=False)  # LIVE_THREAT_INTRUSION | IP_SCAN_EXPOSURE | BULK_AI_SWEEP
+    target_ip = Column(String(64), index=True, nullable=False)
+    src_ip = Column(String(64), nullable=True)
+    os_platform = Column(String(32), default="Windows")
+    threat_category = Column(String(80), nullable=False)
+    open_ports_count = Column(Integer, default=0)
+    safety_score = Column(Integer, nullable=True)
+    ip_verdict = Column(String(32), default="SAFE")  # SAFE | IN DANGER | CONTAINED | PROTECTED_ADVISORY
+    ai_action_taken = Column(Text, nullable=False)
+    resolution_status = Column(String(40), index=True, default="RESOLVED")  # MITIGATION_VERIFIED | AI_CONTAINED | RESOLVED | MITIGATION_RECOMMENDED
+    firewall_verified = Column(Boolean, default=False)
+    os_commands_json = Column(JSON, nullable=True)  # {"windows": [...], "macos": [...], "linux": [...]}
+    notification_sent = Column(Boolean, default=False)
+    alert_id = Column(Integer, nullable=True)
+    scan_id = Column(Integer, nullable=True)
+
+
+class WebsiteScanReport(Base):
+    """Persistent Website IP, Port, TLS/Threat Posture, Past Attack Count & Upcoming Attack Forecast."""
+    __tablename__ = "website_scan_reports"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    scan_uid = Column(String(64), unique=True, index=True, nullable=False)
+    timestamp = Column(DateTime, default=datetime.utcnow, index=True)
+    input_target = Column(String(256), nullable=False)
+    normalized_url = Column(String(256), nullable=False)
+    hostname = Column(String(180), index=True, nullable=False)
+    primary_ip = Column(String(64), index=True, nullable=True)
+    resolved_ips_json = Column(JSON, nullable=True)
+    geo_intel_json = Column(JSON, nullable=True)
+    open_ports_count = Column(Integer, default=0)
+    open_ports_json = Column(JSON, nullable=True)
+    tls_info_json = Column(JSON, nullable=True)
+    security_score = Column(Integer, default=100)
+    ip_safety_score = Column(Integer, default=100)
+    verdict = Column(String(32), default="SAFE")  # SAFE | MODERATE RISK | IN DANGER
+    attacks_happened_count = Column(Integer, default=0)
+    attack_breakdown_json = Column(JSON, nullable=True)
+    upcoming_attack_risk_score = Column(Integer, default=0)
+    upcoming_predictions_json = Column(JSON, nullable=True)
+    findings_json = Column(JSON, nullable=True)
+    resolution_report_id = Column(String(64), nullable=True)
+    full_report_json = Column(JSON, nullable=True)
+
+
+class ToolScanRecord(Base):
+    """Persistent execution logs for CyberShield Security Toolkit (Connections, Payload/FIM, Logs, ARP/DNS)."""
+    __tablename__ = "tool_scan_records"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    scan_uid = Column(String(64), unique=True, index=True, nullable=False)
+    timestamp = Column(DateTime, default=datetime.utcnow, index=True)
+    tool_name = Column(String(48), index=True, nullable=False)  # HOST_CONNECTIONS | PAYLOAD_SCAN | FIM_CHECK | LOG_ANALYZER | ARP_DNS_AUDIT
+    target_label = Column(String(200), nullable=False)
+    verdict = Column(String(32), default="SAFE")  # SAFE | SUSPICIOUS | IN DANGER
+    risk_score = Column(Integer, default=0)
+    findings_count = Column(Integer, default=0)
+    summary_text = Column(Text, nullable=False)
+    details_json = Column(JSON, nullable=True)
+
+
+
 

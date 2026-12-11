@@ -67,15 +67,18 @@ def get_ip_intel(ip_str: str) -> Dict[str, Any]:
         GEO_CACHE[ip_clean] = res
         return res
 
-    # Public IP: fetch from free IP-API with quick timeout
+    # Public IP: strictly validate IP format before constructing URL (prevent path injection)
     try:
-        url = f"http://ip-api.com/json/{ip_clean}?fields=status,country,countryCode,city,isp,org,as,lat,lon"
+        validated_ip = str(ipaddress.ip_address(ip_clean))
+        if len(GEO_CACHE) > 2048:
+            GEO_CACHE.clear()
+        url = f"http://ip-api.com/json/{validated_ip}?fields=status,country,countryCode,city,isp,org,as,lat,lon"
         req = urllib.request.Request(url, headers={"User-Agent": "CyberSOC-IDS/2.0"})
         with urllib.request.urlopen(req, timeout=2.0) as resp:
             data = json.loads(resp.read().decode())
             if data.get("status") == "success":
                 res = {
-                    "ip": ip_clean,
+                    "ip": validated_ip,
                     "type": "PUBLIC",
                     "country": data.get("country", "Unknown"),
                     "country_code": data.get("countryCode", "UN"),
@@ -88,8 +91,10 @@ def get_ip_intel(ip_str: str) -> Dict[str, Any]:
                     "threat_risk_score": 35,
                     "flag_emoji": "🌐"
                 }
-                GEO_CACHE[ip_clean] = res
+                GEO_CACHE[validated_ip] = res
                 return res
+    except ValueError:
+        pass
     except Exception as e:
         logger.debug(f"GeoIP lookup failed for {ip_clean}: {e}")
 

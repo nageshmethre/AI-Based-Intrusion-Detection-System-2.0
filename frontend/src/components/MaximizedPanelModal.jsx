@@ -31,7 +31,7 @@ export default function MaximizedPanelModal({
   panelType,
   onClose,
   data = {},
-  pulseHistory = [],
+  _pulseHistory = [],
   liveEvents = [],
   liveAlerts = [],
   currentPps = 0,
@@ -63,9 +63,7 @@ export default function MaximizedPanelModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
-  if (!panelType) return null;
-
-  // Filtered event stream for maximized event stream view
+  // Filtered event stream for maximized event stream view (Hook called unconditionally before early return)
   const modalEvents = useMemo(() => {
     const list = [...liveEvents, ...(data?.recent_events || [])];
     return list.filter((ev) => {
@@ -85,6 +83,8 @@ export default function MaximizedPanelModal({
       return true;
     });
   }, [liveEvents, data?.recent_events, protocolFilter, predictionFilter, searchTerm]);
+
+  if (!panelType) return null;
 
   // Panel titles and badges
   const titles = {

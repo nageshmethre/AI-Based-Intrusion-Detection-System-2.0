@@ -85,7 +85,7 @@ class WebThreatDetector:
         for _ in range(300):
             size = np.random.normal(loc=350, scale=120)  # Typical payload size
             params = np.random.poisson(lam=1.5)          # 1-3 params
-            depth = np.random.randint(1, 4)              # /api/lms/courses
+            depth = np.random.randint(1, 4)              # /api/overview
             freq = np.random.exponential(scale=1.2)      # 1-3 req/s
             normal_samples.append([max(10, size), max(0, params), depth, max(0.1, freq)])
 
@@ -107,6 +107,7 @@ class WebThreatDetector:
         Returns None if clean, or a detailed Threat Alert dict if an intrusion indicator is detected.
         """
         now = time.time()
+        t_start = time.perf_counter()
         # Track request frequency
         self.request_history[src_ip] = [t for t in self.request_history[src_ip] if now - t <= 5.0]
         self.request_history[src_ip].append(now)
@@ -127,17 +128,18 @@ class WebThreatDetector:
                 return {
                     "threat_category": "SQL Injection",
                     "severity": "CRITICAL",
-                    "confidence": 0.98,
-                    "title": "SQL Injection Attack Indicator Detected",
-                    "description": f"HTTP {method} request to '{endpoint}' contained SQL syntax injection signature: '{matched_fragment}'.",
+                    "confidence": None,  # Rule signature match (deterministic, not probabilistic ML)
+                    "title": "SQL Injection Indicator Detected",
+                    "description": f"HTTP {method} request to '{endpoint}' matched SQL syntax injection pattern: '{matched_fragment}'.",
                     "evidence": {
                         "matched_signature": matched_fragment,
                         "endpoint": endpoint,
                         "method": method,
                         "payload_snippet": full_payload[:180]
                     },
-                    "recommended_action": "Apply immediate application-level rate limiting and inspect parameterized query boundaries.",
-                    "detection_engine": "RULE_BASED"
+                    "recommended_action": "Enforce parameterized SQL queries and apply request inspection/rate limiting.",
+                    "detection_engine": "RULE_BASED",
+                    "detection_latency_ms": round((time.perf_counter() - t_start) * 1000, 2)
                 }
 
         # -------------------------------------------------------------
@@ -150,16 +152,17 @@ class WebThreatDetector:
                 return {
                     "threat_category": "Cross-Site Scripting",
                     "severity": "HIGH",
-                    "confidence": 0.95,
+                    "confidence": None,
                     "title": "XSS Script Injection Indicator Detected",
-                    "description": f"HTTP {method} to '{endpoint}' contained script execution payload: '{matched_fragment}'.",
+                    "description": f"HTTP {method} to '{endpoint}' matched script execution pattern: '{matched_fragment}'.",
                     "evidence": {
                         "matched_signature": matched_fragment,
                         "endpoint": endpoint,
                         "method": method
                     },
                     "recommended_action": "Sanitize user input via HTML entity encoding and enforce strict Content Security Policy (CSP).",
-                    "detection_engine": "RULE_BASED"
+                    "detection_engine": "RULE_BASED",
+                    "detection_latency_ms": round((time.perf_counter() - t_start) * 1000, 2)
                 }
 
         # -------------------------------------------------------------
@@ -172,15 +175,16 @@ class WebThreatDetector:
                 return {
                     "threat_category": "Path Traversal",
                     "severity": "HIGH",
-                    "confidence": 0.96,
-                    "title": "Path Traversal Attempt Detected",
+                    "confidence": None,
+                    "title": "Path Traversal Indicator Detected",
                     "description": f"Request to '{endpoint}' attempted directory escape sequence: '{matched_fragment}'.",
                     "evidence": {
                         "matched_signature": matched_fragment,
                         "endpoint": endpoint
                     },
-                    "recommended_action": "Reject path navigation sequences and enforce strict basename file whitelist.",
-                    "detection_engine": "RULE_BASED"
+                    "recommended_action": "Reject path navigation sequences and enforce strict basename file allowlist.",
+                    "detection_engine": "RULE_BASED",
+                    "detection_latency_ms": round((time.perf_counter() - t_start) * 1000, 2)
                 }
 
         # -------------------------------------------------------------
@@ -193,34 +197,36 @@ class WebThreatDetector:
                 return {
                     "threat_category": "Command Injection",
                     "severity": "CRITICAL",
-                    "confidence": 0.97,
+                    "confidence": None,
                     "title": "OS Command Injection Indicator Detected",
                     "description": f"Request parameter contained shell metacharacter and command delimiter: '{matched_fragment}'.",
                     "evidence": {
                         "matched_signature": matched_fragment,
                         "endpoint": endpoint
                     },
-                    "recommended_action": "Terminate session, isolate IP, and ensure zero system shell calls from backend handlers.",
-                    "detection_engine": "RULE_BASED"
+                    "recommended_action": "Terminate session, inspect endpoint handler, and eliminate shell invocations.",
+                    "detection_engine": "RULE_BASED",
+                    "detection_latency_ms": round((time.perf_counter() - t_start) * 1000, 2)
                 }
 
         # -------------------------------------------------------------
         # 5. DENIAL OF SERVICE (HIGH-FREQUENCY REQUEST SURGE)
         # -------------------------------------------------------------
-        if req_freq_5s >= 35:
+        if req_freq_5s >= 60:
             return {
                 "threat_category": "DoS",
                 "severity": "HIGH",
-                "confidence": 0.94,
-                "title": "Volumetric Request Surge (HTTP Flood)",
-                "description": f"Client {src_ip} dispatched {req_freq_5s} requests within 5.0 seconds, exceeding the safe threshold (30 req/5s).",
+                "confidence": None,
+                "title": "Volumetric HTTP Request Surge Suspected",
+                "description": f"Client {src_ip} dispatched {req_freq_5s} requests within 5.0 seconds (threshold: 60 req/5s).",
                 "evidence": {
                     "request_count_window": req_freq_5s,
                     "window_seconds": 5.0,
                     "rate_per_sec": round(req_freq_5s / 5.0, 1)
                 },
-                "recommended_action": "Enforce temporary client rate-limit throttling (HTTP 429) and monitor IP backlog.",
-                "detection_engine": "RULE_BASED"
+                "recommended_action": "Enforce temporary client rate-limit throttling (HTTP 429) and monitor request patterns.",
+                "detection_engine": "RULE_BASED",
+                "detection_latency_ms": round((time.perf_counter() - t_start) * 1000, 2)
             }
 
         # -------------------------------------------------------------
@@ -234,22 +240,24 @@ class WebThreatDetector:
         sample_vec = np.array([[payload_size, param_count, path_depth, freq_rate]])
         anomaly_score = float(self.isolation_forest.score_samples(sample_vec)[0])
 
-        # Sub-threshold anomaly detection (score <= -0.62)
-        if anomaly_score <= -0.62:
+        # Mark outliers strictly as suspicious events requiring investigation rather than confirmed zero-day attacks
+        if anomaly_score <= -0.68:
             return {
-                "threat_category": "Anomaly Detection",
+                "threat_category": "Unknown Anomaly",
                 "severity": "MEDIUM",
-                "confidence": round(min(0.88, abs(anomaly_score) * 1.15), 2),
-                "title": "Unusual Behavioral Outlier Detected",
-                "description": f"Unsupervised Isolation Forest flagged abnormal HTTP transaction metrics (Payload: {payload_size}B, Params: {param_count}, Rate: {freq_rate:.1f} r/s).",
+                "confidence": None,  # Unsupervised outlier score reported separately; never fabricate class probability
+                "title": "Suspicious Anomalous HTTP Activity (Requires Investigation)",
+                "description": f"Unsupervised Isolation Forest observed unusual HTTP telemetry (Payload: {payload_size}B, Params: {param_count}, Rate: {freq_rate:.1f} r/s, Outlier Score: {anomaly_score:.3f}).",
                 "evidence": {
                     "anomaly_score": round(anomaly_score, 4),
                     "payload_size": payload_size,
                     "param_count": param_count,
-                    "request_frequency": freq_rate
+                    "request_frequency": freq_rate,
+                    "requires_investigation": True
                 },
-                "recommended_action": "Flag event for SOC analyst manual triage and verify endpoint usage pattern.",
-                "detection_engine": "ISOLATION_FOREST"
+                "recommended_action": "Hold for analyst investigation; verify whether legitimate traffic or novel attack.",
+                "detection_engine": "ANOMALY_DETECTION",
+                "detection_latency_ms": round((time.perf_counter() - t_start) * 1000, 2)
             }
 
         return None
@@ -257,6 +265,7 @@ class WebThreatDetector:
     def record_auth_failure(self, src_ip: str, username: str) -> Optional[Dict[str, Any]]:
         """Track sequential failed logins for credential brute-force and password spraying detection."""
         now = time.time()
+        t_start = time.perf_counter()
         self.failed_logins[src_ip] = [t for t in self.failed_logins[src_ip] if now - t <= 60.0]
         self.failed_logins[src_ip].append(now)
 
@@ -265,16 +274,17 @@ class WebThreatDetector:
             return {
                 "threat_category": "BruteForce",
                 "severity": "HIGH",
-                "confidence": 0.98,
+                "confidence": None,
                 "title": "Credential Brute-Force Attack Detected",
-                "description": f"Source {src_ip} accumulated {failures_count} failed login attempts targeting user '{username}' within 60.0s.",
+                "description": f"Source {src_ip} accumulated {failures_count} failed login attempts targeting account '{username}' within 60.0s.",
                 "evidence": {
                     "failed_attempts": failures_count,
                     "window_seconds": 60.0,
                     "targeted_account": username
                 },
-                "recommended_action": "Temporarily lock targeted account and enforce IP-level captcha or 5-minute quarantine.",
-                "detection_engine": "RULE_BASED"
+                "recommended_action": "Temporarily lock targeted account and enforce IP-level rate-limiting or CAPTCHA challenge.",
+                "detection_engine": "RULE_BASED",
+                "detection_latency_ms": round((time.perf_counter() - t_start) * 1000, 2)
             }
         return None
 

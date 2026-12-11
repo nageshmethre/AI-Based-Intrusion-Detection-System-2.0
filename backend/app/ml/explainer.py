@@ -70,13 +70,15 @@ def explain_flow_prediction(flow_dict: Dict[str, Any], ai_res: Dict[str, Any]) -
         narrative_points.append("Repetitive connection attempts with fixed small packet sizes characteristic of credential dictionary attacks.")
     elif prediction == "Botnet":
         narrative_points.append("Periodic beaconing pattern with synchronized flow duration and fixed window parameters.")
+    elif prediction == "Unknown Anomaly":
+        narrative_points.append("Flow exhibits extreme multi-feature deviation outside known training baselines and has been flagged for analyst investigation.")
     else:
         narrative_points.append("Flow adheres to standard bidirectional HTTP/TLS/DNS exchange baselines.")
 
     return {
         "prediction": prediction,
         "confidence": confidence,
-        "confidence_percentage": f"{confidence * 100:.1f}%",
+        "confidence_percentage": f"{confidence * 100:.1f}%" if confidence is not None else "N/A (Deterministic / Anomaly)",
         "probabilities": probabilities,
         "top_contributing_features": top_factors,
         "forensic_reasoning": narrative_points,

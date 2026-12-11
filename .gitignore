@@ -20,7 +20,8 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# SQLite temporary journal files
+# SQLite runtime database and temporary journal files
+*.db
 *.db-shm
 *.db-wal
 *.db-journal

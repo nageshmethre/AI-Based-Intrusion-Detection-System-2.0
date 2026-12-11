@@ -1,9 +1,11 @@
 import React from 'react';
 import {
   LayoutDashboard,
-  GraduationCap,
   ShieldAlert,
+  Globe,
+  Wrench,
   Zap,
+  FileCheck2,
   Sliders,
   ShieldCheck,
   X
@@ -15,6 +17,9 @@ export default function SimpleSidebar({
   alertCount = 0,
   snifferRunning = true,
   currentInterface = 'Default Adapter',
+  wsStatus = 'CONNECTING',
+  aiModelLoaded = true,
+  aiAutoResolveEnabled = true,
   isOpenMobile = false,
   onCloseMobile
 }) {
@@ -26,17 +31,23 @@ export default function SimpleSidebar({
       icon: LayoutDashboard,
     },
     {
-      id: 'lms-portal',
-      label: 'E-Learning LMS',
-      subtitle: 'Courses & Quizzes',
-      icon: GraduationCap,
-    },
-    {
       id: 'threats',
       label: 'Threat Alerts',
-      subtitle: 'AI Defense & Incidents',
+      subtitle: 'Incidents & Triage',
       icon: ShieldAlert,
       badge: alertCount,
+    },
+    {
+      id: 'web-scanner',
+      label: 'Website Scanner',
+      subtitle: 'IP, Ports & Attack Forecast',
+      icon: Globe,
+    },
+    {
+      id: 'security-tools',
+      label: 'Security Tools',
+      subtitle: 'Sockets, FIM, Logs, ARP & Auth',
+      icon: Wrench,
     },
     {
       id: 'attack-simulator',
@@ -45,9 +56,15 @@ export default function SimpleSidebar({
       icon: Zap,
     },
     {
+      id: 'test-reports',
+      label: 'Test Reports',
+      subtitle: 'Saved Lab Verdicts',
+      icon: FileCheck2,
+    },
+    {
       id: 'system',
       label: 'System & Tools',
-      subtitle: 'AI Model, Logs & Settings',
+      subtitle: 'Scanner, Logs & Settings',
       icon: Sliders,
     },
   ];
@@ -87,7 +104,7 @@ export default function SimpleSidebar({
                   CyberShield AI
                 </h1>
                 <p className="text-xs text-slate-500 font-medium">
-                  IDS & Learning SOC
+                  IDS &amp; Security SOC
                 </p>
               </div>
             </div>
@@ -112,7 +129,7 @@ export default function SimpleSidebar({
               const isActive =
                 activeTab === item.id ||
                 (item.id === 'system' &&
-                  ['monitoring', 'network-scanner', 'web-scanner', 'ai-model', 'logs', 'settings', 'guide'].includes(activeTab));
+                  ['monitoring', 'network-scanner', 'ai-model', 'logs', 'settings', 'guide'].includes(activeTab));
 
               return (
                 <button
@@ -157,10 +174,14 @@ export default function SimpleSidebar({
         <div className="p-4 border-t border-slate-100">
           <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-700">AI Auto-Defense</span>
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span>
-                Active
+              <span className="text-xs font-semibold text-slate-700">AI Detection</span>
+              <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${
+                aiModelLoaded
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                  : 'bg-amber-50 text-amber-700 border-amber-200'
+              }`}>
+                <span className={`w-1.5 h-1.5 rounded-full mr-1.5 ${aiModelLoaded ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`}></span>
+                {aiModelLoaded ? 'Ready' : 'Loading'}
               </span>
             </div>
             <div className="flex items-center justify-between text-xs text-slate-500">
@@ -168,6 +189,16 @@ export default function SimpleSidebar({
               <span className={snifferRunning ? 'text-emerald-600 font-medium' : 'text-amber-600 font-medium'}>
                 {snifferRunning ? 'Running' : 'Paused'}
               </span>
+            </div>
+            <div className="flex items-center justify-between text-xs text-slate-500">
+              <span>Live Stream</span>
+              <span className={wsStatus === 'CONNECTED' || wsStatus === 'SSE_CONNECTED' ? 'text-emerald-600 font-medium' : 'text-amber-600 font-medium'}>
+                {wsStatus === 'CONNECTED' ? 'WebSocket' : wsStatus === 'SSE_CONNECTED' ? 'SSE Fallback' : 'Syncing'}
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-[11px] text-slate-500">
+              <span>Auto-Quarantine</span>
+              <span className="font-medium text-slate-700">{aiAutoResolveEnabled ? 'Enabled' : 'Manual'}</span>
             </div>
             <div className="text-[11px] text-slate-400 truncate pt-1 border-t border-slate-200/60" title={currentInterface}>
               {currentInterface}

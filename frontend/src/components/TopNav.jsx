@@ -40,7 +40,6 @@ export default function TopNav({ activeTab, setActiveTab, wsStatus, alertCount =
   }, []);
 
   const navItems = [
-    { id: 'lms-portal', label: '🎓 E-Learning LMS', icon: GraduationCap },
     { id: 'overview', label: 'Live Monitor', icon: Activity },
     { id: 'attack-simulator', label: '⚡ Attack Lab', icon: Zap },
     { id: 'threats', label: 'Threats', icon: Shield, badge: alertCount },
@@ -66,7 +65,7 @@ export default function TopNav({ activeTab, setActiveTab, wsStatus, alertCount =
             CYBERSHIELD AI
           </h1>
           <p className="text-[10px] text-cyan-400 font-medium tracking-wide mt-0.5">
-            AI IDS & E-Learning SOC Platform
+            AI IDS &amp; SOC Platform
           </p>
         </div>
       </div>

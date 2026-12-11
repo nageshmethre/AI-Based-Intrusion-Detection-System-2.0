@@ -3,6 +3,8 @@ import {
   Activity,
   Cpu,
   Crosshair,
+  Globe,
+  Wrench,
   FileText,
   Settings,
   BookOpen
@@ -10,6 +12,8 @@ import {
 import LiveMonitoring from './LiveMonitoring';
 import ModelPerformance from './ModelPerformance';
 import NetworkScanner from './NetworkScanner';
+import WebAttackScanner from './WebAttackScanner';
+import SecurityToolkit from './SecurityToolkit';
 import SecurityLogs from './SecurityLogs';
 import SettingsPage from './SettingsPage';
 import GuideHelpCenter from './GuideHelpCenter';
@@ -17,7 +21,13 @@ import GuideHelpCenter from './GuideHelpCenter';
 export default function SystemHub({
   initialSubTab = 'monitoring',
   liveEvents = [],
+  liveSecurityEvents = [],
+  liveScanProgress = null,
+  liveScanPorts = [],
+  liveWebsiteProgress = null,
+  lastDatasetReload = null,
   onInterfaceChanged,
+  onAiAutoResolveChanged,
   onNavigateTab
 }) {
   const [subTab, setSubTab] = useState(initialSubTab);
@@ -32,6 +42,8 @@ export default function SystemHub({
     { id: 'monitoring', label: 'Live Traffic', icon: Activity },
     { id: 'ai-model', label: 'AI Model', icon: Cpu },
     { id: 'network-scanner', label: 'Port Scanner', icon: Crosshair },
+    { id: 'web-scanner', label: 'Website Scanner', icon: Globe },
+    { id: 'security-tools', label: 'Security Tools', icon: Wrench },
     { id: 'logs', label: 'Security Logs', icon: FileText },
     { id: 'settings', label: 'Settings', icon: Settings },
     { id: 'guide', label: 'Help & Guide', icon: BookOpen },
@@ -65,9 +77,27 @@ export default function SystemHub({
       <div>
         {subTab === 'monitoring' && <LiveMonitoring liveEvents={liveEvents} />}
         {subTab === 'ai-model' && <ModelPerformance onNavigateTab={onNavigateTab} />}
-        {subTab === 'network-scanner' && <NetworkScanner />}
-        {subTab === 'logs' && <SecurityLogs />}
-        {subTab === 'settings' && <SettingsPage onInterfaceChanged={onInterfaceChanged} />}
+        {subTab === 'network-scanner' && (
+          <NetworkScanner
+            liveScanProgress={liveScanProgress}
+            liveScanPorts={liveScanPorts}
+            lastDatasetReload={lastDatasetReload}
+          />
+        )}
+        {subTab === 'web-scanner' && (
+          <WebAttackScanner
+            liveWebsiteProgress={liveWebsiteProgress}
+            onNavigateToThreats={() => onNavigateTab && onNavigateTab('threats')}
+          />
+        )}
+        {subTab === 'security-tools' && <SecurityToolkit />}
+        {subTab === 'logs' && <SecurityLogs liveSecurityEvents={liveSecurityEvents} />}
+        {subTab === 'settings' && (
+          <SettingsPage
+            onInterfaceChanged={onInterfaceChanged}
+            onAiAutoResolveChanged={onAiAutoResolveChanged}
+          />
+        )}
         {subTab === 'guide' && <GuideHelpCenter onNavigateTab={onNavigateTab} />}
       </div>
     </div>

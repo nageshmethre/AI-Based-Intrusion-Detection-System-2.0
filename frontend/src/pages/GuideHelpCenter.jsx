@@ -92,16 +92,16 @@ export default function GuideHelpCenter({ onNavigateTab }) {
             <div className="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold flex items-center justify-center">
               1
             </div>
-            <h4 className="font-bold text-slate-900 text-sm">Browse the E-Learning LMS</h4>
+            <h4 className="font-bold text-slate-900 text-sm">Scan Ports &amp; Score IP Safety</h4>
             <p className="text-slate-600 leading-relaxed">
-              Students enroll in cybersecurity courses, watch video lessons, and take quizzes. Every request is inspected cleanly in real time by our telemetry middleware.
+              Scan target IPs and custom ports in real time, reload the cybersecurity dataset automatically, and inspect the 0-100 IP safety score &amp; exposure breakdown.
             </p>
             {onNavigateTab && (
               <button
-                onClick={() => onNavigateTab('lms-portal')}
+                onClick={() => onNavigateTab('network-scanner')}
                 className="text-blue-600 font-semibold hover:underline cursor-pointer"
               >
-                Open E-Learning Portal &rarr;
+                Open Port Scanner &rarr;
               </button>
             )}
           </div>
@@ -112,7 +112,7 @@ export default function GuideHelpCenter({ onNavigateTab }) {
             </div>
             <h4 className="font-bold text-slate-900 text-sm">Test Attack Detection Live</h4>
             <p className="text-slate-600 leading-relaxed">
-              Type a test attack like <code>' OR 1=1 --</code> into the LMS course search bar, or run a simulation from the Attack Demo Lab. Hybrid ML + Rules detects it in milliseconds.
+              Run controlled scenarios from the Attack Demo Lab (SQLi, XSS, DDoS, Port Scan, Brute Force). Hybrid ML + Rules detects threats and stores permanent Test Reports.
             </p>
             {onNavigateTab && (
               <button
@@ -128,9 +128,9 @@ export default function GuideHelpCenter({ onNavigateTab }) {
             <div className="w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold flex items-center justify-center">
               3
             </div>
-            <h4 className="font-bold text-slate-900 text-sm">Review & Explain Threat Alerts</h4>
+            <h4 className="font-bold text-slate-900 text-sm">Review &amp; Explain Threat Alerts</h4>
             <p className="text-slate-600 leading-relaxed">
-              Check the Threat Alerts tab to inspect every caught intrusion, view the plain-English Explainable AI breakdown, and verify autonomous firewall containment.
+              Check the Threat Alerts tab to inspect every caught intrusion, view the plain-English Explainable AI breakdown, and verify firewall containment status.
             </p>
             {onNavigateTab && (
               <button
@@ -160,7 +160,7 @@ export default function GuideHelpCenter({ onNavigateTab }) {
               <span>Q1: How is this different from a simple port scanner like Nmap?</span>
             </div>
             <p className="text-slate-600 mt-1 leading-relaxed">
-              Nmap only probes what ports are open at a moment in time. CyberShield AI actively monitors live network packets AND web HTTP traffic inside a working E-Learning application, applies trained Random Forest + Isolation Forest anomaly models, explains why an alert fired, and blocks attackers autonomously.
+              Nmap only probes what ports are open at a moment in time. CyberShield AI actively monitors live network packets AND web HTTP traffic, correlates CIC-IDS2017 dataset AI to explain IP safety and attack exposure, applies Random Forest + Isolation Forest models, and logs verified firewall actions.
             </p>
           </div>
 
@@ -180,7 +180,7 @@ export default function GuideHelpCenter({ onNavigateTab }) {
               <span>Q3: Are user passwords ever logged in security events?</span>
             </div>
             <p className="text-slate-600 mt-1 leading-relaxed">
-              No. Security telemetry strictly redacts plaintext credentials, passwords, and authentication tokens while hashing stored LMS credentials with PBKDF2-SHA256.
+              No. Security telemetry strictly redacts plaintext credentials, passwords, and authentication tokens before persisting HTTP audit records.
             </p>
           </div>
         </div>

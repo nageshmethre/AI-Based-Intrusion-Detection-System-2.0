@@ -5,6 +5,7 @@ summarizing network inspection sessions, AI model evaluations, threat classifica
 and active defense firewall mitigations.
 """
 
+import html
 from datetime import datetime
 from typing import Dict, Any, List
 from sqlalchemy.orm import Session
@@ -12,6 +13,10 @@ from sqlalchemy import func, desc
 
 from backend.app.database.models import NetworkEvent, ThreatAlert, SystemLog
 from backend.app.defense.firewall import active_defense_manager
+
+
+def _esc(val: Any) -> str:
+    return html.escape(str(val if val is not None else ""), quote=True)
 
 
 def generate_executive_html_report(db: Session, metrics_data: Dict[str, Any]) -> str:
@@ -133,10 +138,10 @@ def generate_executive_html_report(db: Session, metrics_data: Dict[str, Any]) ->
         </thead>
         <tbody>
             {"".join(f'''<tr>
-                <td><strong>{b["ip"]}</strong></td>
-                <td>{b["reason"]}</td>
-                <td>{b["threat_category"]}</td>
-                <td>{b["blocked_at"][:19]}</td>
+                <td><strong>{_esc(b["ip"])}</strong></td>
+                <td>{_esc(b["reason"])}</td>
+                <td>{_esc(b["threat_category"])}</td>
+                <td>{_esc(str(b["blocked_at"])[:19])}</td>
                 <td><span class="badge badge-ips">FIREWALL BLOCKED</span></td>
             </tr>''' for b in blocked_ips) if blocked_ips else '<tr><td colspan="5" style="text-align: center; color: #64748b;">No hosts currently isolated by IPS.</td></tr>'}
         </tbody>
@@ -155,8 +160,8 @@ def generate_executive_html_report(db: Session, metrics_data: Dict[str, Any]) ->
         </thead>
         <tbody>
             {"".join(f'''<tr>
-                <td><strong>{a[0]}</strong></td>
-                <td>{a[1]} incidents</td>
+                <td><strong>{_esc(a[0])}</strong></td>
+                <td>{int(a[1])} incidents</td>
                 <td>High-Volume Threat Vector</td>
                 <td><span class="badge badge-crit">ISOLATE / BLOCK</span></td>
             </tr>''' for a in top_attackers) if top_attackers else '<tr><td colspan="4" style="text-align: center; color: #64748b;">No attacking IPs logged.</td></tr>'}
@@ -179,13 +184,13 @@ def generate_executive_html_report(db: Session, metrics_data: Dict[str, Any]) ->
         </thead>
         <tbody>
             {"".join(f'''<tr>
-                <td>#{t.id}</td>
+                <td>#{int(t.id)}</td>
                 <td>{t.timestamp.strftime("%H:%M:%S")}</td>
-                <td><strong>{t.title}</strong></td>
-                <td>{t.src_ip}</td>
-                <td>{t.dst_ip}:{t.dst_port} ({t.protocol})</td>
-                <td>{t.detection_type}</td>
-                <td><span class="badge {'badge-crit' if t.severity == 'CRITICAL' else 'badge-high'}">{t.severity}</span></td>
+                <td><strong>{_esc(t.title)}</strong></td>
+                <td>{_esc(t.src_ip)}</td>
+                <td>{_esc(t.dst_ip)}:{int(t.dst_port or 0)} ({_esc(t.protocol)})</td>
+                <td>{_esc(t.detection_type)}</td>
+                <td><span class="badge {'badge-crit' if t.severity == 'CRITICAL' else 'badge-high'}">{_esc(t.severity)}</span></td>
             </tr>''' for t in recent_threats) if recent_threats else '<tr><td colspan="7" style="text-align: center; color: #64748b;">No recent alerts.</td></tr>'}
         </tbody>
     </table>

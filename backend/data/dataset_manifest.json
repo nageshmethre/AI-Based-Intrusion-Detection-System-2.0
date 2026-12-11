@@ -18,5 +18,9 @@
   },
   "features_count": 42,
   "processed_timestamp": "2026-11-18T09:27:54.960850",
-  "is_synthetic": false
+  "is_synthetic": false,
+  "last_dataset_reload_at": "2026-12-11T05:36:54.872689Z",
+  "last_scan_id": 87,
+  "scan_telemetry_records_count": 93,
+  "cicids_baseline_records_count": 6010
 }

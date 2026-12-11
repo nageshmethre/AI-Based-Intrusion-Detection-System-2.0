@@ -19,9 +19,9 @@ const QUICK_COMMANDS = [
     description: 'Starts the FastAPI server and serves CyberShield AI at http://127.0.0.1:8000.'
   },
   {
-    title: 'Test SQL Injection on E-Learning LMS',
-    command: "GET /api/lms/courses?search=' OR 1=1 --",
-    description: 'Searching any SQL injection pattern inside the E-Learning portal immediately triggers a CRITICAL Web IDS alert.'
+    title: 'Test SQL Injection on Web IDS',
+    command: "GET /api/overview?search=' OR 1=1 --",
+    description: 'Sending any SQL injection syntax in an API query triggers a CRITICAL Web IDS alert.'
   },
   {
     title: 'Rebuild Production Frontend',
@@ -36,16 +36,16 @@ const GLOSSARY = [
     def: 'Combines trained Random Forest + Isolation Forest machine learning models with deterministic security rules (SQLi, XSS, Port Scan, Brute Force).'
   },
   {
-    term: 'Autonomous Auto-Resolve',
-    def: 'Automatically creates firewall quarantine rules and marks validated threats as contained in real time.'
+    term: 'Autonomous Defense & Verification',
+    def: 'Separates threat detection from firewall enforcement verification and flags unknown anomalies for investigation.'
   },
   {
     term: 'CIC-IDS2017 Dataset',
-    def: 'Industry-standard cybersecurity benchmark dataset used to train our 78-feature flow classifier.'
+    def: 'Industry-standard cybersecurity benchmark dataset used to train our 42-feature flow classifier and score IP safety.'
   },
   {
-    term: 'LMS Security Telemetry Middleware',
-    def: 'Inspects every incoming HTTP request to the E-Learning portal without storing plaintext passwords.'
+    term: 'Security Telemetry Middleware',
+    def: 'Inspects incoming HTTP requests for web attacks and authentication brute force without logging plaintext passwords.'
   }
 ];
 
@@ -72,7 +72,7 @@ export default function HelpDrawer({ isOpen, onClose, onNavigateTab }) {
   );
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden flex justify-end bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 overflow-hidden flex justify-end bg-slate-900/40 backdrop-blur-xs animate-toast-in">
       <div className="w-full max-w-lg bg-white border-l border-slate-200 h-full flex flex-col shadow-2xl">
         {/* Header */}
         <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
@@ -120,9 +120,9 @@ export default function HelpDrawer({ isOpen, onClose, onNavigateTab }) {
               <span>How to Demonstrate Live Detection</span>
             </div>
             <p className="text-blue-900/80 leading-relaxed">
-              1. Open <strong>E-Learning LMS</strong> & try searching <code>' OR 1=1 --</code> in the course bar.<br />
+              1. Open <strong>Port Scanner</strong> &amp; run a live sweep with Dataset AI IP Safety scoring.<br />
               2. Or go to <strong>Attack Demo Lab</strong> and click <strong>Launch Test Attack</strong>.<br />
-              3. Open <strong>Threat Alerts</strong> to see the instant AI alert & forensic explanation!
+              3. Open <strong>Threat Alerts</strong> or <strong>Test Reports</strong> to inspect verdicts &amp; forensic XAI!
             </p>
           </div>
 
@@ -135,7 +135,7 @@ export default function HelpDrawer({ isOpen, onClose, onNavigateTab }) {
             <div className="grid grid-cols-2 gap-2">
               {[
                 { id: 'overview', name: 'Dashboard', sub: 'Overview metrics' },
-                { id: 'lms-portal', name: 'E-Learning LMS', sub: 'Student courses' },
+                { id: 'network-scanner', name: 'Port Scanner', sub: 'IP Safety AI & Sweep' },
                 { id: 'threats', name: 'Threat Alerts', sub: 'Detected attacks' },
                 { id: 'attack-simulator', name: 'Attack Lab', sub: 'Test live AI' },
               ].map((nav) => (

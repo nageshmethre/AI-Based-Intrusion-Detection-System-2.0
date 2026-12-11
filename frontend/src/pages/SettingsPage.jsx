@@ -5,17 +5,29 @@ import {
   Square,
   Shield,
   CheckCircle,
+  AlertTriangle,
   Network,
   Sliders,
-  Info
+  Info,
+  Zap,
+  ShieldCheck
 } from 'lucide-react';
-import { fetchSettings, updateSettings } from '../services/api';
+import {
+  fetchSettings,
+  updateSettings,
+  fetchDefenseStatus,
+  toggleAiResolve,
+  toggleAutoBlock
+} from '../services/api';
 
-export default function SettingsPage({ onInterfaceChanged }) {
+export default function SettingsPage({ onInterfaceChanged, onAiAutoResolveChanged }) {
   const [settings, setSettings] = useState(null);
+  const [defenseStatus, setDefenseStatus] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saveMsg, setSaveMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
   const [switchingIface, setSwitchingIface] = useState(false);
+  const [togglingDefense, setTogglingDefense] = useState(false);
   const [formData, setFormData] = useState({
     network_interface: 'DEFAULT',
     flow_timeout: 5.0,
@@ -27,8 +39,12 @@ export default function SettingsPage({ onInterfaceChanged }) {
 
   const loadSettings = async () => {
     try {
-      const res = await fetchSettings();
+      const [res, defRes] = await Promise.all([
+        fetchSettings(),
+        fetchDefenseStatus().catch(() => null),
+      ]);
       setSettings(res);
+      if (defRes) setDefenseStatus(defRes);
       setFormData({
         network_interface: res.network_interface || 'DEFAULT',
         flow_timeout: res.flow_timeout || 5.0,
@@ -40,8 +56,12 @@ export default function SettingsPage({ onInterfaceChanged }) {
       if (onInterfaceChanged && res.interface_display) {
         onInterfaceChanged(res.interface_display);
       }
+      if (onAiAutoResolveChanged && res.ai_auto_resolve !== undefined) {
+        onAiAutoResolveChanged(Boolean(res.ai_auto_resolve));
+      }
     } catch (e) {
       console.error(e);
+      setErrorMsg(e?.message || 'Failed to load system settings');
     } finally {
       setLoading(false);
     }
@@ -53,6 +73,7 @@ export default function SettingsPage({ onInterfaceChanged }) {
 
   const handleSave = async (e) => {
     e?.preventDefault();
+    setErrorMsg('');
     try {
       await updateSettings(formData);
       setSaveMsg('Settings saved successfully!');
@@ -60,12 +81,13 @@ export default function SettingsPage({ onInterfaceChanged }) {
       setTimeout(() => setSaveMsg(''), 4000);
     } catch (err) {
       console.error(err);
-      alert('Failed to update settings');
+      setErrorMsg(err?.message || 'Failed to update settings');
     }
   };
 
   const handleQuickSwitch = async (targetIfaceId) => {
     setSwitchingIface(true);
+    setErrorMsg('');
     try {
       await updateSettings({ network_interface: targetIfaceId });
       setSaveMsg(`Switched adapter to ${targetIfaceId === 'DEFAULT' ? 'Default Wi-Fi/Ethernet' : targetIfaceId}`);
@@ -73,24 +95,62 @@ export default function SettingsPage({ onInterfaceChanged }) {
       setTimeout(() => setSaveMsg(''), 4000);
     } catch (err) {
       console.error(err);
-      alert('Failed to switch interface');
+      setErrorMsg(err?.message || 'Failed to switch network interface');
     } finally {
       setSwitchingIface(false);
     }
   };
 
   const handleToggleSniffer = async (start) => {
+    setErrorMsg('');
     try {
       await updateSettings({ sniffer_running: start });
       await loadSettings();
     } catch (err) {
       console.error(err);
-      alert('Failed to toggle sniffer');
+      setErrorMsg(err?.message || 'Failed to toggle packet monitor');
+    }
+  };
+
+  const handleToggleAiResolve = async () => {
+    setTogglingDefense(true);
+    setErrorMsg('');
+    try {
+      const nextVal = !(defenseStatus?.ai_auto_resolve_enabled ?? settings?.ai_auto_resolve ?? true);
+      await toggleAiResolve(nextVal);
+      if (onAiAutoResolveChanged) onAiAutoResolveChanged(nextVal);
+      setSaveMsg(`Autonomous AI Auto-Solver ${nextVal ? 'Enabled' : 'Disabled'}`);
+      await loadSettings();
+      setTimeout(() => setSaveMsg(''), 4000);
+    } catch (err) {
+      setErrorMsg(err?.message || 'Failed to update AI Auto-Solver state');
+    } finally {
+      setTogglingDefense(false);
+    }
+  };
+
+  const handleToggleAutoBlock = async () => {
+    setTogglingDefense(true);
+    setErrorMsg('');
+    try {
+      const nextVal = !(defenseStatus?.auto_block_enabled ?? settings?.auto_block_enabled ?? true);
+      await toggleAutoBlock(nextVal);
+      setSaveMsg(`Automated Firewall Enforcement ${nextVal ? 'Enabled' : 'Disabled'}`);
+      await loadSettings();
+      setTimeout(() => setSaveMsg(''), 4000);
+    } catch (err) {
+      setErrorMsg(err?.message || 'Failed to update Firewall Auto-Block state');
+    } finally {
+      setTogglingDefense(false);
     }
   };
 
   if (loading && !settings) {
-    return <div className="p-8 text-center text-slate-500">Loading settings...</div>;
+    return (
+      <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center text-xs text-slate-500">
+        Loading system settings &amp; defense posture...
+      </div>
+    );
   }
 
   const isSnifferRunning = settings?.sniffer_status?.is_running;
@@ -98,9 +158,17 @@ export default function SettingsPage({ onInterfaceChanged }) {
   const availableInterfaces = settings?.available_interfaces || [];
   const loopbackIface = availableInterfaces.find((i) => i.is_loopback || i.id?.toLowerCase().includes('loopback') || i.name?.toLowerCase().includes('loopback'));
   const defaultIface = availableInterfaces.find((i) => i.is_default);
+  const aiAutoResolveOn = defenseStatus?.ai_auto_resolve_enabled ?? settings?.ai_auto_resolve ?? true;
+  const autoBlockOn = defenseStatus?.auto_block_enabled ?? settings?.auto_block_enabled ?? true;
 
   return (
-    <div className="max-w-4xl space-y-5">
+    <div className="space-y-5">
+      {errorMsg && (
+        <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs font-medium flex items-center space-x-2">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+          <span>{errorMsg}</span>
+        </div>
+      )}
       {/* Capture Engine Card */}
       <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
@@ -178,6 +246,69 @@ export default function SettingsPage({ onInterfaceChanged }) {
                 Loopback (Local)
               </button>
             )}
+          </div>
+        </div>
+      </div>
+
+      {/* Autonomous AI & Host Defense Governance */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
+        <div className="pb-3 border-b border-slate-100">
+          <h3 className="text-base font-bold text-slate-900 flex items-center">
+            <ShieldCheck className="w-5 h-5 text-emerald-600 mr-2" />
+            Autonomous AI Threat Solver &amp; Host Firewall Policy
+          </h3>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Real-time cross-platform remediation across Windows, macOS, and Linux with desktop alert reporting.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+            <div>
+              <div className="text-xs font-bold text-slate-900 flex items-center space-x-1.5">
+                <Zap className="w-4 h-4 text-blue-600" />
+                <span>Inbuilt AI Auto-Solver</span>
+              </div>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                Automatically resolves detected intrusions &amp; saves persistent audit reports.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={togglingDefense}
+              onClick={handleToggleAiResolve}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer shrink-0 ${
+                aiAutoResolveOn
+                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600'
+                  : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-300'
+              }`}
+            >
+              {aiAutoResolveOn ? 'Enabled' : 'Disabled'}
+            </button>
+          </div>
+
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+            <div>
+              <div className="text-xs font-bold text-slate-900 flex items-center space-x-1.5">
+                <Shield className="w-4 h-4 text-rose-600" />
+                <span>Automated Host Firewall Block</span>
+              </div>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                Isolates external attacker IPs while protecting loopback/gateway hosts.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={togglingDefense}
+              onClick={handleToggleAutoBlock}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer shrink-0 ${
+                autoBlockOn
+                  ? 'bg-blue-600 hover:bg-blue-700 text-white border-blue-600'
+                  : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-300'
+              }`}
+            >
+              {autoBlockOn ? 'Enforced' : 'Advisory'}
+            </button>
           </div>
         </div>
       </div>
